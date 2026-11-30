@@ -1,0 +1,35 @@
+export const AI_LIMITS = {
+  /** Max characters accepted for pasted job descriptions. */
+  maxJdChars: 14_000,
+  /** Max characters accepted for pasted custom resume text. */
+  maxResumeChars: 12_000,
+  /** Max characters for application instructions / form questions. */
+  maxQuestionsChars: 6_000,
+  /** Max characters for target role / company / extra notes. */
+  maxShortFieldChars: 300,
+  maxNotesChars: 3_000,
+  /** Max images per workbench analysis request (e.g. JD/form screenshots). */
+  maxImages: 4,
+  /** Max decoded image payload size per file (bytes). */
+  maxImageBytes: 3 * 1024 * 1024,
+  /** Allowed image MIME types supported by Gemini Developer API. */
+  allowedImageMimeTypes: [
+    "image/png",
+    "image/jpeg",
+    "image/webp",
+  ] as readonly string[],
+  /** Request timeout applied to upstream Gemini calls. */
+  requestTimeoutMs: 45_000,
+  /** Output token caps per feature to protect free-tier TPM/RPD budgets. */
+  maxOutputTokensAdmin: 4_096,
+  maxOutputTokensPublic: 768,
+} as const;
+
+export function getGeminiApiKey(): string | null {
+  const value = process.env.GEMINI_API_KEY?.trim();
+  return value && value.length > 0 ? value : null;
+}
+
+export function isAiConfigured(): boolean {
+  return getGeminiApiKey() !== null;
+}
