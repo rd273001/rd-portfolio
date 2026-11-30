@@ -2,6 +2,9 @@
   "name": "rd-portfolio",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=22.0.0"
+  },
   "scripts": {
     "dev": "next dev --hostname 0.0.0.0",
     "build": "next build --webpack",
@@ -12,6 +15,7 @@
     "prepare": "husky"
   },
   "dependencies": {
+    "@google/genai": "^3.6.1",
     "@gsap/react": "^2.1.2",
     "@react-three/drei": "^10.7.8",
     "@react-three/fiber": "^9.7.0",

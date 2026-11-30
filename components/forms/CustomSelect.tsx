@@ -60,6 +60,8 @@ type CustomSelectProps = {
   onChange: (value: string) => void;
   options: CustomSelectOption[];
   placeholder: string;
+  className?: string;
+  triggerClassName?: string;
   "aria-describedby"?: string;
 };
 
@@ -71,6 +73,8 @@ export function CustomSelect({
   onChange,
   options,
   placeholder,
+  className,
+  triggerClassName,
   "aria-describedby": ariaDescribedBy,
 }: CustomSelectProps) {
   const listboxId = useId();
@@ -78,6 +82,7 @@ export function CustomSelect({
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [entered, setEntered] = useState(false);
+  const [settled, setSettled] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
   const onDark = tone === "on-dark";
   const isInvalid = invalid === true;
@@ -89,6 +94,7 @@ export function CustomSelect({
   function closeMenu() {
     setOpen(false);
     setEntered(false);
+    setSettled(false);
     setActiveIndex(-1);
   }
 
@@ -123,6 +129,18 @@ export function CustomSelect({
       window.cancelAnimationFrame(inner);
     };
   }, [open, mounted]);
+
+  useEffect(() => {
+    if (!entered) {
+      return;
+    }
+
+    const timeout = window.setTimeout(() => {
+      setSettled(true);
+    }, MENU_MS);
+
+    return () => window.clearTimeout(timeout);
+  }, [entered]);
 
   useEffect(() => {
     if (open || !mounted) {
@@ -211,7 +229,7 @@ export function CustomSelect({
   }
 
   return (
-    <div ref={rootRef} className={cn("relative", open && "z-30")}>
+    <div ref={rootRef} className={cn("relative", open && "z-30", className)}>
       <button
         type="button"
         id={id}
@@ -234,6 +252,7 @@ export function CustomSelect({
           "flex items-center justify-between gap-3 pr-3 text-left",
           showPlaceholder &&
             (onDark ? "text-background/50" : "text-muted"),
+          triggerClassName,
         )}
       >
         <span className="min-w-0 truncate">{label}</span>
@@ -243,21 +262,23 @@ export function CustomSelect({
       {mounted ? (
         <div
           className={cn(
-            "absolute z-50 mt-2.5 grid w-full transition-[grid-template-rows] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]",
+            "absolute z-50 mt-1.5 grid w-full transition-[grid-template-rows] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]",
             entered ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
             !entered && "pointer-events-none",
-            onDark
-              ? "drop-shadow-[0_22px_40px_rgba(0,0,0,0.72)]"
-              : "drop-shadow-[0_18px_36px_rgba(17,17,17,0.22)]",
           )}
         >
-          <div className="min-h-0 overflow-hidden">
+          <div
+            className={cn(
+              "min-h-0",
+              !(entered && settled) && "overflow-hidden",
+            )}
+          >
             <div
               className={cn(
                 "relative overflow-hidden rounded-xl border outline-none",
                 onDark
-                  ? "border-background/25 bg-[#3a3a3a] text-background shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
-                  : "border-border bg-surface text-foreground",
+                  ? "border-background/25 bg-[#3a3a3a] text-background shadow-[0_16px_32px_-6px_rgba(0,0,0,0.55),0_6px_12px_-4px_rgba(0,0,0,0.3)] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
+                  : "border-[#d4d4d4] bg-surface text-foreground shadow-[0_10px_20px_-4px_rgba(0,0,0,0.08),0_4px_6px_-2px_rgba(0,0,0,0.04)]",
               )}
             >
               {onDark ? (
@@ -272,7 +293,8 @@ export function CustomSelect({
                 aria-labelledby={id}
                 tabIndex={-1}
                 onKeyDown={onListKeyDown}
-                className="relative z-1 max-h-60 overflow-auto p-1.5 outline-none"
+                onMouseLeave={() => setActiveIndex(-1)}
+                className="relative z-1 max-h-60 space-y-1 overflow-auto p-1.5 outline-none"
               >
                 {options.map((option, index) => {
                   const isSelected = option.id === value;
@@ -288,17 +310,17 @@ export function CustomSelect({
                       onMouseDown={(event) => event.preventDefault()}
                       onClick={() => selectIndex(index)}
                       className={cn(
-                        "cursor-pointer rounded-lg px-3 py-2.5 text-sm leading-6 transition-colors",
+                        "cursor-pointer rounded-lg px-3 py-2 text-sm leading-5 transition-colors",
                         onDark
                           ? cn(
                               "text-background/90",
-                              isActive && "bg-[#4a4a4a]",
+                              isActive && !isSelected && "bg-[#4a4a4a]",
                               isSelected &&
                                 "bg-[#505050] font-medium text-background",
                             )
                           : cn(
                               "text-foreground",
-                              isActive && "bg-accent",
+                              isActive && !isSelected && "bg-accent/60",
                               isSelected && "bg-accent font-medium",
                             ),
                       )}

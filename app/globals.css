@@ -28,6 +28,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   *,
   *::before,
   *::after {
@@ -89,23 +90,23 @@
   gap: 1.5rem;
 }
 
-  [data-case-story-visual] {
-    width: min(13rem, 52vw);
-    margin-inline: auto;
-  }
+[data-case-story-visual] {
+  width: min(13rem, 52vw);
+  margin-inline: auto;
+}
 
-  [data-case-story-visual] > * {
-    width: 100%;
-    margin-inline: 0;
-  }
+[data-case-story-visual]>* {
+  width: 100%;
+  margin-inline: 0;
+}
 
-  [data-case-story-screen] {
-    opacity: 0;
-  }
+[data-case-story-screen] {
+  opacity: 0;
+}
 
-  [data-case-story-screen][data-active="true"] {
-    opacity: 1;
-  }
+[data-case-story-screen][data-active="true"] {
+  opacity: 1;
+}
 
 @media (max-width: 1023px) {
   [data-motion="story-pin"] {
@@ -296,17 +297,17 @@
     padding-bottom: 0;
   }
 
-  [data-case-story-visual] > * {
+  [data-case-story-visual]>* {
     width: 100%;
     margin-inline: 0;
   }
 
-  [data-motion="story"] [data-case-story-visual] > * {
+  [data-motion="story"] [data-case-story-visual]>* {
     height: 100%;
     max-width: none;
   }
 
-  [data-motion="story"] [data-case-story-visual] > * > * {
+  [data-motion="story"] [data-case-story-visual]>*>* {
     height: 100%;
   }
 
@@ -338,18 +339,14 @@
 
 @media (max-width: 1023px) {
   [data-journey-card] {
-    -webkit-mask-image: linear-gradient(
-      to bottom,
-      #000 0%,
-      #000 calc(var(--journey-fade-stop) * 1%),
-      rgb(0 0 0 / var(--journey-fade-end)) 100%
-    );
-    mask-image: linear-gradient(
-      to bottom,
-      #000 0%,
-      #000 calc(var(--journey-fade-stop) * 1%),
-      rgb(0 0 0 / var(--journey-fade-end)) 100%
-    );
+    -webkit-mask-image: linear-gradient(to bottom,
+        #000 0%,
+        #000 calc(var(--journey-fade-stop) * 1%),
+        rgb(0 0 0 / var(--journey-fade-end)) 100%);
+    mask-image: linear-gradient(to bottom,
+        #000 0%,
+        #000 calc(var(--journey-fade-stop) * 1%),
+        rgb(0 0 0 / var(--journey-fade-end)) 100%);
   }
 }
 
@@ -403,11 +400,9 @@ summary::-webkit-details-marker {
 
 .mobile-menu-glass {
   /* Scroll on an inner wrapper; avoid overflow here if card backdrop-filter returns. */
-  background: linear-gradient(
-    160deg,
-    rgba(255, 255, 255, 0.8) 0%,
-    rgba(255, 255, 255, 0.45) 100%
-  );
+  background: linear-gradient(160deg,
+      rgba(255, 255, 255, 0.8) 0%,
+      rgba(255, 255, 255, 0.45) 100%);
   border: 1px solid color-mix(in srgb, var(--foreground) 10%, transparent);
   box-shadow:
     0 1px 0 0 rgba(255, 255, 255, 0.85) inset,
@@ -419,6 +414,7 @@ summary::-webkit-details-marker {
     opacity: 0;
     transform: translateY(-4px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -429,6 +425,7 @@ summary::-webkit-details-marker {
   from {
     opacity: 0;
   }
+
   to {
     opacity: 1;
   }
@@ -443,6 +440,7 @@ details[open] .mobile-menu-overlay {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   details[open] .mobile-menu-glass,
   details[open] .mobile-menu-overlay {
     animation: none;
@@ -487,10 +485,12 @@ details[open] .mobile-menu-overlay {
   outline: 2px solid var(--background);
   outline-offset: 2px;
 }
+
 @keyframes testimonial-backdrop-in {
   from {
     opacity: 0;
   }
+
   to {
     opacity: 1;
   }
@@ -500,6 +500,7 @@ details[open] .mobile-menu-overlay {
   from {
     opacity: 1;
   }
+
   to {
     opacity: 0;
   }
@@ -510,6 +511,7 @@ details[open] .mobile-menu-overlay {
     opacity: 0;
     transform: translateY(14px) scale(0.97);
   }
+
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
@@ -521,8 +523,25 @@ details[open] .mobile-menu-overlay {
     opacity: 1;
     transform: translateY(0) scale(1);
   }
+
   to {
     opacity: 0;
     transform: translateY(8px) scale(0.98);
+  }
+}
+
+@media print {
+  @page {
+    size: letter;
+    margin: 0.42in;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+
+  [data-print-hidden] {
+    display: none !important;
   }
 }
