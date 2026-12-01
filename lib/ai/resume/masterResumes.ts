@@ -58,7 +58,7 @@ export const MASTER_RESUMES: Record<
     variantLabel: "Mobile / React Native (matches published PDF)",
     header: BASE_HEADER,
     summary:
-      "Software Engineer with 2+ years of experience building and shipping production mobile applications using React, React Native, TypeScript, and Android tooling. Owned production apps with 10,000+ downloads serving 3,554 enrolled students, specializing in native SDK integrations, performance optimization, offline caching, and Google Play releases.",
+      "Software Engineer with 2+ years of experience building and shipping production mobile applications using React, React Native, TypeScript, and Android tooling. Owned production apps with 10,000+ downloads serving 3,554+ enrolled students, specializing in native SDK integrations, performance optimization, offline caching, and Google Play releases.",
     experience: [
       {
         id: "dfc",
@@ -77,7 +77,7 @@ export const MASTER_RESUMES: Record<
         bullets: [
           {
             id: "dfc-1",
-            text: "Independently owned development, native builds, Play Store releases, and maintenance for DFC (10,000+ downloads; used by all 3,554 enrolled students) and AptiBooster (1,000+ downloads).",
+            text: "Independently owned development, native builds, Play Store releases, and maintenance for DFC (10,000+ downloads; used by all 3,554+ enrolled students) and AptiBooster (1,000+ downloads).",
             factIds: ["metric:dfc-downloads", "metric:aptibooster-downloads", "exp:dfc-software-engineer"],
           },
           {

@@ -23,6 +23,11 @@ export const AI_LIMITS = {
   /** Output token caps per feature to protect free-tier TPM/RPD budgets. */
   maxOutputTokensAdmin: 4_096,
   maxOutputTokensPublic: 768,
+  /** Public assistant input & rate-limit bounds. */
+  maxPublicQuestionChars: 500,
+  maxPublicHistoryTurns: 4,
+  publicRateLimitMax: 12,
+  publicRateLimitWindowMs: 10 * 60 * 1000,
 } as const;
 
 export function getGeminiApiKey(): string | null {

@@ -29,7 +29,7 @@ function formatBulletText(rawText: string): string {
   // Bold known key phrases and metrics matching Overleaf source
   const boldPhrases = [
     "10,000+ downloads",
-    "3,554 enrolled students",
+    "3,554+ enrolled students",
     "1,000+ downloads",
     "10.36\\% vs. pre-revamp baseline (to 0.1\\%)",
     "894 ms to 794 ms",

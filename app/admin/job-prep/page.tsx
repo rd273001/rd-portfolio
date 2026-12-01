@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminJobPrepPage() {
-  await requireAdmin();
+  await requireAdmin("/admin/job-prep");
 
   return (
     <section className="py-12 sm:py-16 print:py-0">

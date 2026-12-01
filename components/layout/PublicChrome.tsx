@@ -3,6 +3,8 @@
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
+import { PortfolioAssistant } from "@/components/assistant/PortfolioAssistant";
+
 type PublicChromeProps = {
   header: ReactNode;
   children: ReactNode;
@@ -19,6 +21,7 @@ export function PublicChrome({ header, children }: PublicChromeProps) {
     <>
       {header}
       {children}
+      <PortfolioAssistant />
     </>
   );
 }

@@ -8,6 +8,7 @@ import { signOutAdmin } from "@/app/admin/login/actions";
 
 import { ActionSubmitButton } from "./ActionSubmitButton";
 import { SignOutIcon } from "./AdminIcons";
+import { AdminNavLinks } from "./AdminNavLinks";
 
 type AdminHeaderProps = {
   email: string | null;
@@ -43,20 +44,9 @@ export function AdminHeader({ email }: AdminHeaderProps) {
           {email ? (
             <nav
               aria-label="Admin sections"
-              className="hidden items-center gap-4 border-l border-border pl-4 text-xs font-medium sm:flex"
+              className="hidden items-center border-l border-border pl-4 text-xs sm:flex"
             >
-              <Link
-                href="/admin/feedback"
-                className="text-muted transition-colors hover:text-foreground"
-              >
-                Feedback
-              </Link>
-              <Link
-                href="/admin/job-prep"
-                className="text-muted transition-colors hover:text-foreground"
-              >
-                Job Prep
-              </Link>
+              <AdminNavLinks />
             </nav>
           ) : null}
         </div>
@@ -93,21 +83,8 @@ export function AdminHeader({ email }: AdminHeaderProps) {
           aria-label="Mobile admin navigation"
           className="border-t border-border/60 bg-surface/60 sm:hidden"
         >
-          <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 py-2 text-xs font-medium">
-            <div className="flex items-center gap-4">
-              <Link
-                href="/admin/feedback"
-                className="text-muted transition-colors hover:text-foreground"
-              >
-                Feedback
-              </Link>
-              <Link
-                href="/admin/job-prep"
-                className="text-muted transition-colors hover:text-foreground"
-              >
-                Job Prep
-              </Link>
-            </div>
+          <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 py-2 text-xs">
+            <AdminNavLinks />
             <Link
               href="/"
               className="text-muted underline decoration-border underline-offset-4 transition-colors hover:text-foreground"

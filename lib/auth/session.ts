@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 
 import { auth } from "@/auth";
 import { isAllowlisted } from "@/lib/auth/allowlist";
+import { safeAdminCallbackUrl } from "@/lib/auth/redirect";
 
 export async function getAdminSession() {
   const session = await auth();
@@ -14,10 +15,14 @@ export async function getAdminSession() {
   return session;
 }
 
-export async function requireAdmin() {
+export async function requireAdmin(callbackPath?: string) {
   const session = await getAdminSession();
 
   if (!session?.user?.email) {
+    if (callbackPath) {
+      const target = safeAdminCallbackUrl(callbackPath);
+      redirect(`/admin/login?callbackUrl=${encodeURIComponent(target)}`);
+    }
     redirect("/admin/login");
   }
 

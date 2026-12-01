@@ -10,6 +10,7 @@ import {
 import { ArrowLeftIcon, Button, Container } from "@/components/primitives";
 import { isGoogleAuthConfigured } from "@/lib/auth/config";
 import { signInErrorMessage } from "@/lib/auth/errors";
+import { safeAdminCallbackUrl } from "@/lib/auth/redirect";
 import { cn } from "@/lib/cn";
 
 import { signInWithGoogle } from "./actions";
@@ -23,7 +24,7 @@ export const metadata: Metadata = {
 };
 
 type LoginPageProps = {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; callbackUrl?: string }>;
 };
 
 const backLinkClass = cn(
@@ -56,6 +57,25 @@ async function LoginErrorMessage({
   );
 }
 
+async function LoginForm({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string; callbackUrl?: string }>;
+}) {
+  const { callbackUrl } = await searchParams;
+  const target = safeAdminCallbackUrl(callbackUrl);
+
+  return (
+    <form action={signInWithGoogle} className="mt-8">
+      <input type="hidden" name="callbackUrl" value={target} />
+      <Button type="submit" className="w-full gap-2.5 px-6">
+        <GoogleMark />
+        Continue with Google
+      </Button>
+    </form>
+  );
+}
+
 export default function AdminLoginPage({ searchParams }: LoginPageProps) {
   const configured = isGoogleAuthConfigured();
 
@@ -69,7 +89,7 @@ export default function AdminLoginPage({ searchParams }: LoginPageProps) {
             </div>
 
             <h1 className="text-2xl font-semibold tracking-[-0.04em] text-balance text-foreground sm:text-3xl">
-              Sign in to review feedback.
+              Sign in to continue.
             </h1>
             <p className="mt-3 text-sm leading-6 text-muted sm:text-base sm:leading-7 text-balance">
               Google sign-in is limited to an allowlisted email. Sessions stay
@@ -78,12 +98,18 @@ export default function AdminLoginPage({ searchParams }: LoginPageProps) {
           </div>
 
           {configured ? (
-            <form action={signInWithGoogle} className="mt-8">
-              <Button type="submit" className="w-full gap-2.5 px-6">
-                <GoogleMark />
-                Continue with Google
-              </Button>
-            </form>
+            <Suspense
+              fallback={
+                <form action={signInWithGoogle} className="mt-8">
+                  <Button type="submit" className="w-full gap-2.5 px-6">
+                    <GoogleMark />
+                    Continue with Google
+                  </Button>
+                </form>
+              }
+            >
+              <LoginForm searchParams={searchParams} />
+            </Suspense>
           ) : (
             <p
               role="status"
