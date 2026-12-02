@@ -12,19 +12,19 @@ import { getAssistantSuggestions } from "./assistantSuggestions";
 
 type MessageItem =
   | {
-      id: string;
-      role: "user";
-      text: string;
-    }
+    id: string;
+    role: "user";
+    text: string;
+  }
   | {
-      id: string;
-      role: "assistant";
-      text: string;
-      evidence: ResolvedEvidence[];
-      followUps: string[];
-      outOfScope?: boolean;
-      error?: boolean;
-    };
+    id: string;
+    role: "assistant";
+    text: string;
+    evidence: ResolvedEvidence[];
+    followUps: string[];
+    outOfScope?: boolean;
+    error?: boolean;
+  };
 
 function SparkIcon({ className }: { className?: string }) {
   return (
@@ -90,6 +90,8 @@ export function PortfolioAssistant() {
   const nextIdRef = useRef(0);
 
   const [open, setOpen] = useState(false);
+  const [entered, setEntered] = useState(false);
+  const closeTimerRef = useRef<number | null>(null);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [messages, setMessages] = useState<MessageItem[]>([]);
@@ -97,11 +99,45 @@ export function PortfolioAssistant() {
 
   const suggestions = getAssistantSuggestions(pathname);
 
-  const closeDrawer = useCallback(() => {
-    setOpen(false);
+  const openDrawer = useCallback(() => {
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+    setOpen(true);
     requestAnimationFrame(() => {
-      triggerRef.current?.focus();
+      requestAnimationFrame(() => {
+        setEntered(true);
+      });
     });
+  }, []);
+
+  const closeDrawer = useCallback(() => {
+    setEntered(false);
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    const isDesktop = window.matchMedia("(min-width: 640px)").matches;
+    const delay = reducedMotion ? 0 : isDesktop ? 250 : 300;
+
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+    }
+    closeTimerRef.current = window.setTimeout(() => {
+      closeTimerRef.current = null;
+      setOpen(false);
+      requestAnimationFrame(() => {
+        triggerRef.current?.focus();
+      });
+    }, delay);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (closeTimerRef.current !== null) {
+        window.clearTimeout(closeTimerRef.current);
+      }
+    };
   }, []);
 
   useEffect(() => {
@@ -126,8 +162,8 @@ export function PortfolioAssistant() {
     const isDesktopPointer = window.matchMedia("(pointer: fine)").matches;
     const focusTimer = isDesktopPointer
       ? window.setTimeout(() => {
-          inputRef.current?.focus();
-        }, 60)
+        inputRef.current?.focus();
+      }, 60)
       : null;
 
     return () => {
@@ -250,12 +286,12 @@ export function PortfolioAssistant() {
         <button
           ref={triggerRef}
           type="button"
-          onClick={() => setOpen(true)}
+          onClick={openDrawer}
           aria-haspopup="dialog"
           aria-expanded={false}
-          className="fixed right-4 bottom-4 z-40 inline-flex h-11 items-center gap-2 rounded-full border border-neutral-800 bg-neutral-950 px-4 text-xs font-medium text-white shadow-[0_10px_28px_rgba(17,17,17,0.18)] transition duration-150 hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950 motion-reduce:transition-none sm:right-6 sm:bottom-6 sm:text-sm"
+          className="fixed right-4 bottom-4 z-40 inline-flex h-10 cursor-pointer touch-manipulation items-center gap-2 rounded-full border border-white/15 bg-foreground px-3.5 text-xs font-medium text-background shadow-[0_12px_32px_rgba(17,17,17,0.24)] ring-1 ring-black/15 transition duration-150 ease-out [@media(hover:hover)]:hover:border-white/30 [@media(hover:hover)]:hover:opacity-95 active:scale-95 active:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground motion-reduce:transition-none motion-reduce:active:scale-100 sm:right-6 sm:bottom-6 sm:h-11 sm:px-4 sm:text-sm"
         >
-          <SparkIcon className="text-neutral-200" />
+          <SparkIcon className="text-background/85" />
           <span>Ask AI</span>
         </button>
       ) : null}
@@ -272,13 +308,21 @@ export function PortfolioAssistant() {
           <div
             aria-hidden="true"
             onClick={closeDrawer}
-            className="fixed inset-x-0 top-0 -z-10 h-lvh bg-neutral-950/20 backdrop-blur-[1px]"
+            className={cn(
+              "fixed inset-x-0 top-0 -z-10 h-lvh bg-neutral-950/25 backdrop-blur-[1.4px] transition-opacity duration-300 ease-out motion-reduce:transition-none sm:duration-250",
+              entered ? "opacity-100" : "opacity-0",
+            )}
           />
           <section
             role="dialog"
             aria-modal="true"
             aria-labelledby={headingId}
-            className="flex max-h-[85dvh] w-full flex-col overflow-hidden rounded-t-3xl border border-neutral-200 bg-white text-neutral-950 shadow-[0_18px_48px_rgba(17,17,17,0.16)] sm:max-h-[min(640px,calc(100dvh-2.5rem))] sm:max-w-[420px] sm:rounded-2xl"
+            className={cn(
+              "flex max-h-[85dvh] w-full flex-col overflow-hidden rounded-t-3xl border border-neutral-200 bg-white text-neutral-950 shadow-[0_18px_48px_rgba(17,17,17,0.16)] will-change-[translate,scale,opacity] transition-[translate,scale,opacity] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none motion-reduce:transform-none sm:max-h-[min(640px,calc(100dvh-2.5rem))] sm:max-w-105 sm:rounded-2xl sm:duration-250 sm:ease-out",
+              entered
+                ? "translate-y-0 scale-100 opacity-100"
+                : "translate-y-full opacity-100 sm:translate-y-3 sm:scale-[0.95] sm:opacity-0",
+            )}
           >
             <header className="flex items-start justify-between gap-3 border-b border-neutral-200 px-5 py-4">
               <div className="min-w-0">
@@ -291,8 +335,8 @@ export function PortfolioAssistant() {
                     Portfolio Assistant
                   </h2>
                 </div>
-                <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.14em] text-neutral-500">
-                  {suggestions.contextLabel} · Verified facts only
+                <p className="mt-0.5 truncate font-mono text-[10px] uppercase tracking-tight text-neutral-500 sm:text-[11px] sm:tracking-wide">
+                  {suggestions.contextLabel} • Verified facts only
                 </p>
               </div>
 
@@ -313,7 +357,7 @@ export function PortfolioAssistant() {
                   type="button"
                   onClick={closeDrawer}
                   aria-label="Close portfolio assistant"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-transparent text-neutral-500 transition hover:border-neutral-200 hover:bg-neutral-100 hover:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950"
+                  className="-mr-1 inline-flex h-10 w-10 shrink-0 cursor-pointer touch-manipulation items-center justify-center rounded-full border border-neutral-200 bg-neutral-50 text-neutral-600 transition duration-150 hover:border-[#a3a3a3] hover:bg-neutral-100 hover:text-neutral-950 active:scale-95 active:border-[#a3a3a3] active:bg-neutral-200 active:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950 motion-reduce:transition-none motion-reduce:active:scale-100 sm:h-8 sm:w-8"
                 >
                   <CloseIcon />
                 </button>
@@ -375,7 +419,10 @@ export function PortfolioAssistant() {
                               <Link
                                 key={item.id}
                                 href={item.path}
-                                onClick={() => setOpen(false)}
+                                onClick={() => {
+                                  setEntered(false);
+                                  setOpen(false);
+                                }}
                                 className="inline-flex items-center rounded-full border border-neutral-200 bg-white px-2.5 py-1 text-[11px] font-medium text-neutral-700 transition hover:border-[#a3a3a3] hover:text-neutral-950"
                               >
                                 {item.label} ↗
@@ -443,13 +490,13 @@ export function PortfolioAssistant() {
                   placeholder="Ask about projects, metrics, or stack..."
                   disabled={loading}
                   aria-label="Ask a question about Ravi Dubey's portfolio"
-                  className="min-h-10 max-h-[100px] min-w-0 flex-1 resize-none rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 py-2.5 text-xs leading-5 text-neutral-950 placeholder:text-neutral-400 transition-[border-color,background-color] focus:border-[#a3a3a3] focus:bg-white focus:outline-none disabled:opacity-60"
+                  className="no-scrollbar min-h-10 max-h-25 min-w-0 flex-1 resize-none rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 py-2.5 text-xs leading-5 text-neutral-950 placeholder:text-neutral-400 transition-[border-color,background-color] focus:border-[#a3a3a3] focus:bg-white focus:outline-none disabled:opacity-60"
                 />
                 <button
                   type="submit"
                   disabled={loading || !input.trim()}
                   aria-label="Send question"
-                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-neutral-950 text-white transition hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="inline-flex h-10 w-10 shrink-0 cursor-pointer touch-manipulation items-center justify-center rounded-xl bg-foreground text-background transition duration-150 ease-out [@media(hover:hover)]:hover:opacity-90 active:scale-95 active:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground disabled:cursor-not-allowed disabled:opacity-40 disabled:active:scale-100 motion-reduce:transition-none motion-reduce:active:scale-100"
                 >
                   <SendIcon />
                 </button>
