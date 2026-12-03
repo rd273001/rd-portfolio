@@ -409,44 +409,6 @@ summary::-webkit-details-marker {
     0 24px 48px -16px rgba(0, 0, 0, 0.3);
 }
 
-@keyframes menuEnter {
-  from {
-    opacity: 0;
-    transform: translateY(-4px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes overlayFadeIn {
-  from {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 1;
-  }
-}
-
-details[open] .mobile-menu-glass {
-  animation: menuEnter 0.15s ease-out forwards;
-}
-
-details[open] .mobile-menu-overlay {
-  animation: overlayFadeIn 0.15s ease-out forwards;
-}
-
-@media (prefers-reduced-motion: reduce) {
-
-  details[open] .mobile-menu-glass,
-  details[open] .mobile-menu-overlay {
-    animation: none;
-  }
-}
-
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .header-glass-fill {
     background: var(--background);

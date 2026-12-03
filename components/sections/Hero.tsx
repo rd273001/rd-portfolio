@@ -37,7 +37,7 @@ export function Hero() {
                 className="group inline-flex touch-manipulation items-center gap-1.5 text-sm font-medium text-foreground underline decoration-border underline-offset-4 transition-[color,text-decoration-color] duration-150 hover:decoration-foreground active:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
               >
                 <span>Let’s talk</span>
-                <ArrowDownIcon className="size-3.5 shrink-0 transition-transform duration-150 ease-out [@media(hover:hover)]:group-hover:translate-y-0.5 group-active:!translate-y-1 group-active:duration-100 motion-reduce:transform-none" />
+                <ArrowDownIcon className="size-3.5 shrink-0 transition-transform duration-150 ease-out [@media(hover:hover)]:group-hover:translate-y-0.5 group-active:translate-y-1! group-active:duration-100 motion-reduce:transform-none" />
               </Link>
             </div>
 
@@ -97,7 +97,7 @@ export function Hero() {
                 Web & Mobile Product Engineering
               </p>
               <ul className="mt-2.5 flex flex-wrap gap-1.5">
-                {["React", "Next.js", "TypeScript", "React Native"].map(
+                {["React", "Next.js", "React Native", "TypeScript"].map(
                   (tech) => (
                     <li
                       key={tech}
