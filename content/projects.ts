@@ -395,14 +395,14 @@ export const projects: Project[] = [
   },
   {
     id: "portfolio",
-    name: "Engineering Portfolio & Interactive Platform",
+    name: "Engineering Portfolio",
     kind: "personal-project",
     prominence: 6,
     year: "2026",
     category: "web",
     tagline: "High-performance production portfolio built with Next.js App Router, GSAP, and AI-assisted workflows.",
     summary:
-      "Personal software engineer portfolio and hiring product engineered for ravidubey.in. Built using modern AI-assisted engineering workflows (Cursor and Antigravity) with Next.js App Router, TypeScript, Tailwind CSS, GSAP ScrollTrigger pinned case studies, a hybrid 3D/2D React Three Fiber mobile showcase, transactional email delivery via Resend, and Supabase data management.",
+      "Personal software engineer portfolio and hiring product engineered for ravidubey.in. Built with Next.js App Router, TypeScript, Tailwind CSS, GSAP ScrollTrigger pinned case studies, a hybrid 3D/2D React Three Fiber mobile showcase, a fact-grounded Gemini public assistant, an Auth.js-protected AI job application workbench with ATS/LaTeX resume tooling, transactional email via Resend, and Supabase persistence.",
     role: "Creator & Software Engineer",
     liveUrl: "https://ravidubey.in",
     githubUrl: "https://github.com/rd273001/rd-portfolio",
@@ -411,6 +411,8 @@ export const projects: Project[] = [
       "React",
       "TypeScript",
       "Tailwind CSS",
+      "Gemini API",
+      "GenAI",
       "GSAP",
       "React Three Fiber",
       "Three.js",
@@ -423,6 +425,7 @@ export const projects: Project[] = [
     highlights: [
       "Engineered an accessible, high-performance web platform achieving PageSpeed Insights scores of 94 Mobile and 95 Desktop with GSAP ScrollTrigger pinned storytelling.",
       "Built a hybrid 3D/2D mobile hardware showcase using React Three Fiber, Drei, and WebGL with responsive 2D frame and reduced-motion fallbacks.",
+      "Shipped a fact-grounded public Portfolio Assistant (/api/assistant) and a private Auth.js-gated Job Application Workbench (/admin/job-prep) using Gemini structured outputs, verified fact citations, and 1-page ATS/Overleaf LaTeX resume generation.",
       "Engineered a protected Auth.js Google-authenticated admin portal (/admin/feedback) and Supabase database to moderate feedback and dynamically publish testimonials to the live site.",
       "Built contact form with validated Next.js API route handlers and direct email delivery via Resend.",
       "Applied structured AI-assisted development (Cursor & Antigravity) with strictly typed content contracts and strict validation pipelines.",

@@ -339,7 +339,7 @@ export const MASTER_RESUMES: Record<
     projects: [
       {
         id: "portfolio",
-        name: "Engineering Portfolio & Interactive Platform",
+        name: "Engineering Portfolio",
         subtitle: "Personal Project",
         links: [
           { label: "Live", href: "https://ravidubey.in" },
@@ -348,7 +348,7 @@ export const MASTER_RESUMES: Record<
         bullets: [
           {
             id: "web-proj-port-1",
-            text: "Built full-stack Next.js App Router portfolio with TypeScript, Tailwind CSS, GSAP ScrollTrigger case studies, Three.js/R3F hardware showcase, Auth.js admin moderation, Supabase persistence, and Resend transactional email.",
+            text: "Built full-stack Next.js App Router portfolio with TypeScript, Tailwind CSS, GSAP ScrollTrigger case studies, Three.js/R3F hardware showcase, fact-grounded Gemini AI assistant/workbench, Auth.js admin moderation, Supabase persistence, and Resend email.",
             factIds: ["project:portfolio"],
           },
           {
@@ -361,7 +361,7 @@ export const MASTER_RESUMES: Record<
           },
         ],
         techStack:
-          "Next.js, React, TypeScript, Tailwind CSS, GSAP, Three.js, Auth.js, Supabase, Resend",
+          "Next.js, React, TypeScript, Tailwind CSS, Gemini API, GSAP, Three.js, Auth.js, Supabase, Resend",
       },
       {
         id: "certificate-generator",
