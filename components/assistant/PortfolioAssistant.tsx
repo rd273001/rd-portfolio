@@ -1,0 +1,510 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+
+import { AI_LIMITS } from "@/lib/ai/config";
+import type { ResolvedEvidence } from "@/lib/ai/context/portfolioFacts";
+import { cn } from "@/lib/cn";
+
+import { getAssistantSuggestions } from "./assistantSuggestions";
+
+type MessageItem =
+  | {
+    id: string;
+    role: "user";
+    text: string;
+  }
+  | {
+    id: string;
+    role: "assistant";
+    text: string;
+    evidence: ResolvedEvidence[];
+    followUps: string[];
+    outOfScope?: boolean;
+    error?: boolean;
+  };
+
+function SparkIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 20 20"
+      fill="none"
+      aria-hidden="true"
+      className={cn("h-4 w-4 shrink-0", className)}
+    >
+      <path
+        d="M10 2.5L11.8 7.5L16.8 9.3L11.8 11.1L10 16.1L8.2 11.1L3.2 9.3L8.2 7.5L10 2.5Z"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function CloseIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 20 20"
+      fill="none"
+      aria-hidden="true"
+      className={cn("h-4 w-4", className)}
+    >
+      <path
+        d="M5.5 5.5L14.5 14.5M14.5 5.5L5.5 14.5"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+function SendIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 20 20"
+      fill="none"
+      aria-hidden="true"
+      className={cn("h-4 w-4", className)}
+    >
+      <path
+        d="M4.5 10H15.5M15.5 10L11 5.5M15.5 10L11 14.5"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export function PortfolioAssistant() {
+  const pathname = usePathname() || "/";
+  const headingId = useId();
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const listEndRef = useRef<HTMLDivElement>(null);
+  const nextIdRef = useRef(0);
+
+  const [open, setOpen] = useState(false);
+  const [entered, setEntered] = useState(false);
+  const closeTimerRef = useRef<number | null>(null);
+  const [input, setInput] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [messages, setMessages] = useState<MessageItem[]>([]);
+  const [errorBanner, setErrorBanner] = useState<string | null>(null);
+
+  const suggestions = getAssistantSuggestions(pathname);
+
+  const openDrawer = useCallback(() => {
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+    setOpen(true);
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        setEntered(true);
+      });
+    });
+  }, []);
+
+  const closeDrawer = useCallback(() => {
+    setEntered(false);
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    const isDesktop = window.matchMedia("(min-width: 640px)").matches;
+    const delay = reducedMotion ? 0 : isDesktop ? 250 : 300;
+
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+    }
+    closeTimerRef.current = window.setTimeout(() => {
+      closeTimerRef.current = null;
+      setOpen(false);
+      requestAnimationFrame(() => {
+        triggerRef.current?.focus();
+      });
+    }, delay);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (closeTimerRef.current !== null) {
+        window.clearTimeout(closeTimerRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!open) {
+      return;
+    }
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeDrawer();
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+
+    // Only auto-focus the text input on fine-pointer/desktop devices so opening
+    // the sheet on mobile doesn't force-open the virtual keyboard and jump the viewport.
+    const isDesktopPointer = window.matchMedia("(pointer: fine)").matches;
+    const focusTimer = isDesktopPointer
+      ? window.setTimeout(() => {
+        inputRef.current?.focus();
+      }, 60)
+      : null;
+
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      if (focusTimer !== null) {
+        window.clearTimeout(focusTimer);
+      }
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [open, closeDrawer]);
+
+  useEffect(() => {
+    if (open && messages.length > 0) {
+      listEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    }
+  }, [open, messages, loading]);
+
+  // Auto-resize textarea between 1 line (40px) and 4 lines (~100px), then scroll vertically.
+  useEffect(() => {
+    const el = inputRef.current;
+    if (!el) {
+      return;
+    }
+    const maxHeight = 100; // 4 lines * 20px + 20px vertical padding
+    el.style.height = "auto";
+    const nextHeight = Math.min(el.scrollHeight, maxHeight);
+    el.style.height = `${Math.max(nextHeight, 40)}px`;
+    el.style.overflowY = el.scrollHeight > maxHeight ? "auto" : "hidden";
+  }, [input, open]);
+
+  async function askQuestion(rawText: string) {
+    const question = rawText.trim();
+    if (!question || loading) {
+      return;
+    }
+
+    setErrorBanner(null);
+    setInput("");
+
+    const userMsg: MessageItem = {
+      id: `user-${++nextIdRef.current}`,
+      role: "user",
+      text: question,
+    };
+
+    const historyPayload = messages
+      .filter((msg) => !("error" in msg && msg.error))
+      .slice(-AI_LIMITS.maxPublicHistoryTurns)
+      .map((msg) => ({
+        role: msg.role,
+        text: msg.text,
+      }));
+
+    setMessages((prev) => [...prev, userMsg]);
+    setLoading(true);
+
+    try {
+      const response = await fetch("/api/assistant", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          question,
+          pathname,
+          history: historyPayload,
+        }),
+      });
+
+      const payload = (await response.json().catch(() => ({}))) as {
+        answer?: string;
+        evidence?: ResolvedEvidence[];
+        followUps?: string[];
+        outOfScope?: boolean;
+        error?: string;
+        code?: string;
+      };
+
+      if (!response.ok) {
+        const message =
+          payload.error ||
+          "Could not get an answer right now. Please try again shortly.";
+        setErrorBanner(message);
+        return;
+      }
+
+      const assistantMsg: MessageItem = {
+        id: `assistant-${++nextIdRef.current}`,
+        role: "assistant",
+        text: payload.answer ?? "",
+        evidence: Array.isArray(payload.evidence) ? payload.evidence : [],
+        followUps: Array.isArray(payload.followUps) ? payload.followUps : [],
+        outOfScope: Boolean(payload.outOfScope),
+      };
+
+      setMessages((prev) => [...prev, assistantMsg]);
+    } catch {
+      setErrorBanner(
+        "Network error while reaching the assistant. Please check your connection and try again.",
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function selectPrompt(question: string) {
+    setInput(question);
+    setErrorBanner(null);
+    requestAnimationFrame(() => {
+      inputRef.current?.focus();
+    });
+  }
+
+  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    void askQuestion(input);
+  }
+
+  return (
+    <div className="print:hidden">
+      {!open ? (
+        <button
+          ref={triggerRef}
+          type="button"
+          onClick={openDrawer}
+          aria-haspopup="dialog"
+          aria-expanded={false}
+          className="fixed right-4 bottom-4 z-40 inline-flex h-10 cursor-pointer touch-manipulation items-center gap-2 rounded-full border border-white/15 bg-foreground px-3.5 text-xs font-medium text-background shadow-[0_12px_32px_rgba(17,17,17,0.24)] ring-1 ring-black/15 transition duration-150 ease-out [@media(hover:hover)]:hover:border-white/30 [@media(hover:hover)]:hover:opacity-95 active:scale-95 active:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground motion-reduce:transition-none motion-reduce:active:scale-100 sm:right-6 sm:bottom-6 sm:h-11 sm:px-4 sm:text-sm"
+        >
+          <SparkIcon className="text-background/85" />
+          <span>Ask AI</span>
+        </button>
+      ) : null}
+
+      {open ? (
+        <div
+          className="fixed inset-x-0 top-0 z-50 flex h-dvh items-end justify-end sm:p-5"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) {
+              closeDrawer();
+            }
+          }}
+        >
+          <div
+            aria-hidden="true"
+            onClick={closeDrawer}
+            className={cn(
+              "fixed inset-x-0 top-0 -z-10 h-lvh bg-neutral-950/25 backdrop-blur-[1.4px] transition-opacity duration-300 ease-out motion-reduce:transition-none sm:duration-250",
+              entered ? "opacity-100" : "opacity-0",
+            )}
+          />
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby={headingId}
+            className={cn(
+              "flex max-h-[85dvh] w-full flex-col overflow-hidden rounded-t-3xl border border-neutral-200 bg-white text-neutral-950 shadow-[0_18px_48px_rgba(17,17,17,0.16)] will-change-[translate,scale,opacity] transition-[translate,scale,opacity] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none motion-reduce:transform-none sm:max-h-[min(640px,calc(100dvh-2.5rem))] sm:max-w-105 sm:rounded-2xl sm:duration-250 sm:ease-out",
+              entered
+                ? "translate-y-0 scale-100 opacity-100"
+                : "translate-y-full opacity-100 sm:translate-y-3 sm:scale-[0.95] sm:opacity-0",
+            )}
+          >
+            <header className="flex items-start justify-between gap-3 border-b border-neutral-200 px-5 py-4">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <SparkIcon className="text-neutral-700" />
+                  <h2
+                    id={headingId}
+                    className="text-sm font-semibold tracking-tight text-neutral-950"
+                  >
+                    Portfolio Assistant
+                  </h2>
+                </div>
+                <p className="mt-0.5 truncate font-mono text-[10px] uppercase tracking-tight text-neutral-500 sm:text-[11px] sm:tracking-wide">
+                  {suggestions.contextLabel} • Verified facts only
+                </p>
+              </div>
+
+              <div className="flex items-center gap-1.5">
+                {messages.length > 0 ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMessages([]);
+                      setErrorBanner(null);
+                    }}
+                    className="rounded-lg px-2 py-1 text-xs font-medium text-neutral-500 transition hover:bg-neutral-100 hover:text-neutral-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950"
+                  >
+                    Clear
+                  </button>
+                ) : null}
+                <button
+                  type="button"
+                  onClick={closeDrawer}
+                  aria-label="Close portfolio assistant"
+                  className="-mr-1 inline-flex h-10 w-10 shrink-0 cursor-pointer touch-manipulation items-center justify-center rounded-full border border-neutral-200 bg-neutral-50 text-neutral-600 transition duration-150 hover:border-[#a3a3a3] hover:bg-neutral-100 hover:text-neutral-950 active:scale-95 active:border-[#a3a3a3] active:bg-neutral-200 active:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950 motion-reduce:transition-none motion-reduce:active:scale-100 sm:h-8 sm:w-8"
+                >
+                  <CloseIcon />
+                </button>
+              </div>
+            </header>
+
+            <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
+              {messages.length === 0 ? (
+                <div className="space-y-3">
+                  <p className="text-xs leading-5 text-neutral-600">
+                    Ask about Ravi&apos;s production apps, Android Dynamic Feature
+                    Module architecture, performance benchmarks, or Next.js work.
+                    Every answer is grounded strictly in verified portfolio data.
+                  </p>
+                  <div>
+                    <p className="mb-2 font-mono text-[11px] uppercase tracking-[0.14em] text-neutral-500">
+                      Suggested for this page
+                    </p>
+                    <div className="flex flex-col gap-2">
+                      {suggestions.questions.map((question) => (
+                        <button
+                          key={question}
+                          type="button"
+                          disabled={loading}
+                          onClick={() => selectPrompt(question)}
+                          className="w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 py-2.5 text-left text-xs font-medium leading-5 text-neutral-800 transition hover:border-[#a3a3a3] hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950 disabled:opacity-50"
+                        >
+                          {question}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {messages.map((message) => {
+                    if (message.role === "user") {
+                      return (
+                        <div key={message.id} className="flex justify-end">
+                          <div className="max-w-[85%] rounded-2xl rounded-br-sm bg-neutral-950 px-3.5 py-2.5 text-xs leading-5 text-white">
+                            {message.text}
+                          </div>
+                        </div>
+                      );
+                    }
+
+                    return (
+                      <div key={message.id} className="space-y-2.5">
+                        <div className="rounded-2xl rounded-bl-sm border border-neutral-200 bg-neutral-50 px-3.5 py-3 text-xs leading-5 text-neutral-800 whitespace-pre-line">
+                          {message.text}
+                        </div>
+
+                        {message.evidence.length > 0 ? (
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-neutral-500">
+                              Evidence:
+                            </span>
+                            {message.evidence.map((item) => (
+                              <Link
+                                key={item.id}
+                                href={item.path}
+                                onClick={() => {
+                                  setEntered(false);
+                                  setOpen(false);
+                                }}
+                                className="inline-flex items-center rounded-full border border-neutral-200 bg-white px-2.5 py-1 text-[11px] font-medium text-neutral-700 transition hover:border-[#a3a3a3] hover:text-neutral-950"
+                              >
+                                {item.label} ↗
+                              </Link>
+                            ))}
+                          </div>
+                        ) : null}
+
+                        {message.followUps.length > 0 && !loading ? (
+                          <div className="flex flex-wrap gap-1.5 pt-0.5">
+                            {message.followUps.map((followUp) => (
+                              <button
+                                key={followUp}
+                                type="button"
+                                onClick={() => selectPrompt(followUp)}
+                                className="rounded-full border border-neutral-200 bg-white px-2.5 py-1 text-left text-[11px] font-medium text-neutral-600 transition hover:border-[#a3a3a3] hover:text-neutral-950"
+                              >
+                                {followUp}
+                              </button>
+                            ))}
+                          </div>
+                        ) : null}
+                      </div>
+                    );
+                  })}
+
+                  {loading ? (
+                    <div className="flex items-center gap-2 rounded-2xl border border-neutral-200 bg-neutral-50 px-3.5 py-2.5 text-xs text-neutral-500">
+                      <span className="h-2 w-2 animate-pulse rounded-full bg-neutral-400" />
+                      <span>Checking verified portfolio facts...</span>
+                    </div>
+                  ) : null}
+                </div>
+              )}
+
+              {errorBanner ? (
+                <div
+                  role="alert"
+                  className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs leading-5 text-red-700"
+                >
+                  {errorBanner}
+                </div>
+              ) : null}
+
+              <div ref={listEndRef} />
+            </div>
+
+            <form
+              onSubmit={handleSubmit}
+              className="border-t border-neutral-200 bg-white px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+            >
+              <div className="flex items-end gap-2">
+                <textarea
+                  ref={inputRef}
+                  rows={1}
+                  value={input}
+                  onChange={(event) => setInput(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" && !event.shiftKey) {
+                      event.preventDefault();
+                      void askQuestion(input);
+                    }
+                  }}
+                  maxLength={AI_LIMITS.maxPublicQuestionChars}
+                  placeholder="Ask about projects, metrics, or stack..."
+                  disabled={loading}
+                  aria-label="Ask a question about Ravi Dubey's portfolio"
+                  className="no-scrollbar min-h-10 max-h-25 min-w-0 flex-1 resize-none rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 py-2.5 text-xs leading-5 text-neutral-950 placeholder:text-neutral-400 transition-[border-color,background-color] focus:border-[#a3a3a3] focus:bg-white focus:outline-none disabled:opacity-60"
+                />
+                <button
+                  type="submit"
+                  disabled={loading || !input.trim()}
+                  aria-label="Send question"
+                  className="inline-flex h-10 w-10 shrink-0 cursor-pointer touch-manipulation items-center justify-center rounded-xl bg-foreground text-background transition duration-150 ease-out [@media(hover:hover)]:hover:opacity-90 active:scale-95 active:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground disabled:cursor-not-allowed disabled:opacity-40 disabled:active:scale-100 motion-reduce:transition-none motion-reduce:active:scale-100"
+                >
+                  <SendIcon />
+                </button>
+              </div>
+            </form>
+          </section>
+        </div>
+      ) : null}
+    </div>
+  );
+}

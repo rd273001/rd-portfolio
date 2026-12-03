@@ -73,7 +73,7 @@ export function SiteFooter({ hideFeedbackLink = false }: SiteFooterProps = {}) {
               className="group inline-flex touch-manipulation items-center gap-1 underline decoration-border underline-offset-4 transition-[color,text-decoration-color] duration-150 hover:text-foreground hover:decoration-foreground active:text-foreground active:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
             >
               <span>Leave feedback</span>
-              <ArrowRightIcon className="size-2.5 shrink-0 transition-transform duration-150 ease-out [@media(hover:hover)]:group-hover:translate-x-1 group-active:!translate-x-2 group-active:duration-100 motion-reduce:transform-none" />
+              <ArrowRightIcon className="size-2.5 shrink-0 transition-transform duration-150 ease-out [@media(hover:hover)]:group-hover:translate-x-1 group-active:translate-x-2! group-active:duration-100 motion-reduce:transform-none" />
             </Link>
           </p>
         ) : (

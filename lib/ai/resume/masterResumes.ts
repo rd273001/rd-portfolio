@@ -58,7 +58,7 @@ export const MASTER_RESUMES: Record<
     variantLabel: "Mobile / React Native (matches published PDF)",
     header: BASE_HEADER,
     summary:
-      "Software Engineer with 2+ years of experience building and shipping production mobile applications using React, React Native, TypeScript, and Android tooling. Owned production apps with 10,000+ downloads serving 3,554 enrolled students, specializing in native SDK integrations, performance optimization, offline caching, and Google Play releases.",
+      "Software Engineer with 2+ years of experience building and shipping production mobile applications using React, React Native, TypeScript, and Android tooling. Owned production apps with 10,000+ downloads serving 3,554+ enrolled students, specializing in native SDK integrations, performance optimization, offline caching, and Google Play releases.",
     experience: [
       {
         id: "dfc",
@@ -77,7 +77,7 @@ export const MASTER_RESUMES: Record<
         bullets: [
           {
             id: "dfc-1",
-            text: "Independently owned development, native builds, Play Store releases, and maintenance for DFC (10,000+ downloads; used by all 3,554 enrolled students) and AptiBooster (1,000+ downloads).",
+            text: "Independently owned development, native builds, Play Store releases, and maintenance for DFC (10,000+ downloads; used by all 3,554+ enrolled students) and AptiBooster (1,000+ downloads).",
             factIds: ["metric:dfc-downloads", "metric:aptibooster-downloads", "exp:dfc-software-engineer"],
           },
           {
@@ -339,7 +339,7 @@ export const MASTER_RESUMES: Record<
     projects: [
       {
         id: "portfolio",
-        name: "Engineering Portfolio & Interactive Platform",
+        name: "Engineering Portfolio",
         subtitle: "Personal Project",
         links: [
           { label: "Live", href: "https://ravidubey.in" },
@@ -348,7 +348,7 @@ export const MASTER_RESUMES: Record<
         bullets: [
           {
             id: "web-proj-port-1",
-            text: "Built full-stack Next.js App Router portfolio with TypeScript, Tailwind CSS, GSAP ScrollTrigger case studies, Three.js/R3F hardware showcase, Auth.js admin moderation, Supabase persistence, and Resend transactional email.",
+            text: "Built full-stack Next.js App Router portfolio with TypeScript, Tailwind CSS, GSAP ScrollTrigger case studies, Three.js/R3F hardware showcase, fact-grounded Gemini AI assistant/workbench, Auth.js admin moderation, Supabase persistence, and Resend email.",
             factIds: ["project:portfolio"],
           },
           {
@@ -361,7 +361,7 @@ export const MASTER_RESUMES: Record<
           },
         ],
         techStack:
-          "Next.js, React, TypeScript, Tailwind CSS, GSAP, Three.js, Auth.js, Supabase, Resend",
+          "Next.js, React, TypeScript, Tailwind CSS, Gemini API, GSAP, Three.js, Auth.js, Supabase, Resend",
       },
       {
         id: "certificate-generator",

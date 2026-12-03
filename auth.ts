@@ -3,6 +3,7 @@ import Google from "next-auth/providers/google";
 
 import { isAllowlisted } from "@/lib/auth/allowlist";
 import { ADMIN_SESSION_MAX_AGE_SECONDS } from "@/lib/auth/limits";
+import { safeAdminCallbackUrl } from "@/lib/auth/redirect";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   providers: [Google],
@@ -25,7 +26,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
       if (pathname === "/admin/login") {
         if (allowed) {
-          return Response.redirect(new URL("/admin/feedback", request.nextUrl));
+          const target = safeAdminCallbackUrl(
+            request.nextUrl.searchParams.get("callbackUrl"),
+          );
+          return Response.redirect(new URL(target, request.nextUrl));
         }
 
         return true;
