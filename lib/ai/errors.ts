@@ -45,19 +45,22 @@ function extractNumericStatus(error: unknown): number | null {
 }
 
 function extractMessageText(error: unknown): string {
-  if (error instanceof Error) {
-    return error.message;
-  }
-  if (typeof error === "string") {
-    return error;
+  const parts: string[] = [];
+  if (error instanceof Error && error.message) {
+    parts.push(error.message);
+  } else if (typeof error === "string") {
+    parts.push(error);
   }
   if (error && typeof error === "object") {
-    const msg = (error as Record<string, unknown>).message;
-    if (typeof msg === "string") {
-      return msg;
+    const record = error as Record<string, unknown>;
+    if (typeof record.message === "string" && record.message) {
+      parts.push(record.message);
+    }
+    if (typeof record.body === "string" && record.body) {
+      parts.push(record.body);
     }
   }
-  return "";
+  return parts.join(" | ");
 }
 
 /**
@@ -70,7 +73,14 @@ export function normalizeAiError(error: unknown): AiServiceError {
   }
 
   const status = extractNumericStatus(error);
-  const raw = extractMessageText(error).toLowerCase();
+  const fullText = extractMessageText(error);
+  const raw = fullText.toLowerCase();
+
+  console.error("[ai] upstream error", {
+    name: error instanceof Error ? error.name : typeof error,
+    status,
+    detail: fullText.slice(0, 500),
+  });
 
   if (
     error instanceof DOMException &&
@@ -128,6 +138,9 @@ export function normalizeAiError(error: unknown): AiServiceError {
     status === 401 ||
     status === 403 ||
     raw.includes("api key") ||
+    raw.includes("api_key_invalid") ||
+    raw.includes("invalid_api_key") ||
+    raw.includes("key expired") ||
     raw.includes("permission_denied") ||
     raw.includes("unauthenticated")
   ) {
