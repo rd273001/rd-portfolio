@@ -21,7 +21,7 @@ function getClient(): GoogleGenAI {
   if (!cachedClient || cachedClient.apiKey !== apiKey) {
     cachedClient = {
       apiKey,
-      client: new GoogleGenAI({ apiKey }),
+      client: new GoogleGenAI({ apiKey, apiVersion: "v1beta" }),
     };
   }
 
@@ -125,7 +125,7 @@ export async function runStructuredInteraction<T>(options: {
         {
           model: model as Interactions.Model,
           system_instruction: options.systemInstruction,
-          input: toSdkContent(options.parts),
+          input: [{ type: "user_input", content: toSdkContent(options.parts) }],
           store: false,
           generation_config: {
             max_output_tokens:
