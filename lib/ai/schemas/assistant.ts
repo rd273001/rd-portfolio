@@ -7,7 +7,6 @@ export type PublicAssistantResponse = {
 
 export const PUBLIC_ASSISTANT_JSON_SCHEMA: Record<string, unknown> = {
   type: "object",
-  additionalProperties: false,
   required: ["answer", "citedFactIds", "followUps", "outOfScope"],
   properties: {
     answer: {
@@ -18,17 +17,14 @@ export const PUBLIC_ASSISTANT_JSON_SCHEMA: Record<string, unknown> = {
     citedFactIds: {
       type: "array",
       description:
-        "Exact fact IDs from VERIFIED PUBLIC PORTFOLIO FACTS (e.g. 'metric:dfc-zoom-dfm', 'proj:aptibooster', 'exp:dfc-software-engineer') that directly support the answer.",
+        "Up to 5 exact fact IDs from VERIFIED PUBLIC PORTFOLIO FACTS (e.g. 'metric:dfc-zoom-delivery', 'project:aptibooster', 'experience:dfc-software-engineer') that directly support the answer.",
       items: { type: "string" },
-      maxItems: 5,
     },
     followUps: {
       type: "array",
       description:
         "2 or 3 short, natural follow-up questions a recruiter or engineer might ask next about Ravi's verified work.",
       items: { type: "string" },
-      minItems: 2,
-      maxItems: 3,
     },
     outOfScope: {
       type: "boolean",
