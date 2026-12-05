@@ -7,11 +7,12 @@ import {
   buildPublicAssistantUserPrompt,
   type AssistantHistoryTurn,
 } from "@/lib/ai/prompts/assistantPrompts";
+import { checkPublicAssistantRateLimit } from "@/lib/ai/rateLimit";
 import {
   PUBLIC_ASSISTANT_JSON_SCHEMA,
   type PublicAssistantResponse,
 } from "@/lib/ai/schemas/assistant";
-import { consumeRateLimit, getRequestIp } from "@/lib/contact/rate-limit";
+import { getRequestIp } from "@/lib/contact/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -52,16 +53,15 @@ export async function GET() {
 
 export async function POST(request: Request) {
   const ip = getRequestIp(request);
-  const allowed = consumeRateLimit(`public-assistant:${ip}`, Date.now(), {
-    max: AI_LIMITS.publicRateLimitMax,
-    windowMs: AI_LIMITS.publicRateLimitWindowMs,
-  });
+  const rateLimit = await checkPublicAssistantRateLimit(ip);
 
-  if (!allowed) {
+  if (!rateLimit.allowed) {
     return json(
       {
         error:
-          "Too many questions in a short window. Please wait a few minutes before asking again.",
+          rateLimit.reason === "daily_cap"
+            ? "The assistant reached today's shared free-tier request cap. Please try again tomorrow."
+            : "Too many questions in a short window. Please wait a few minutes before asking again.",
         code: "rate_limited",
       },
       429,
@@ -115,11 +115,15 @@ export async function POST(request: Request) {
   const rawPathname = typeof body.pathname === "string" ? body.pathname.trim() : "/";
   const pathname =
     rawPathname.startsWith("/") && rawPathname.length <= 120 ? rawPathname : "/";
+  const rawChapterId =
+    typeof body.chapterId === "string" ? body.chapterId.trim() : "";
+  const chapterId =
+    rawChapterId.length > 0 && rawChapterId.length <= 80 ? rawChapterId : undefined;
   const history = parseHistory(body.history);
 
   try {
     const { data, model } = await runStructuredInteraction<PublicAssistantResponse>({
-      systemInstruction: buildPublicAssistantSystemInstruction(pathname),
+      systemInstruction: buildPublicAssistantSystemInstruction(pathname, chapterId),
       parts: [
         {
           type: "text",

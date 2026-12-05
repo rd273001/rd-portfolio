@@ -69,6 +69,17 @@ export const projects: Project[] = [
           title: "From external links to an embedded SDK",
           body: "The legacy app redirected students out to external Zoom links in a browser or the Zoom app. Bringing live lectures fully into the new app with the Zoom Meeting SDK solved the fragmented UX, but bundling it directly in the base build resulted in a 177 MB initial download before any student joined a lecture.",
           metricIds: [],
+          ai: {
+            notes: [
+              "Legacy DFC redirected students to external browser or Zoom app links for live lectures.",
+              "Embedding the Zoom Meeting SDK directly into the base build pushed the prior production new-install size to 177 MB.",
+              "Moving Zoom to an Android Dynamic Feature Module kept the base APK/AAB download at 15.9 MB (a 161.1 MB release delivery reduction on that install path, not code compression).",
+            ],
+            suggestedQuestions: [
+              "Why did embedding Zoom push the base download to 177 MB?",
+              "Why is the 161.1 MB reduction not code compression?",
+            ],
+          },
         },
         {
           id: "dfc-zoom-architecture",
@@ -82,6 +93,16 @@ export const projects: Project[] = [
               alt: "DFC live lectures with on-demand Zoom module download in progress",
             },
           ],
+          ai: {
+            notes: [
+              "Zoom Meeting SDK is packaged as an Android Dynamic Feature Module (feature_zoom, 161 MB) delivered on-demand via Google Play.",
+              "First install downloads only the 15.9 MB base bundle; feature_zoom is fetched only when a student taps to join a live lecture.",
+            ],
+            suggestedQuestions: [
+              "How does the feature_zoom Dynamic Feature Module stay out of the 15.9 MB base install?",
+              "When does Google Play download the 161 MB Zoom module?",
+            ],
+          },
         },
         {
           id: "dfc-zoom-download",
@@ -95,6 +116,15 @@ export const projects: Project[] = [
               alt: "DFC live lectures with on-demand Zoom module download in progress",
             },
           ],
+          ai: {
+            notes: [
+              "Play Core / Play Feature Delivery state listener tracks module download progress in real time.",
+              "Students on cellular connections can cancel the 161 MB transfer mid-download without breaking the lecture screen.",
+            ],
+            suggestedQuestions: [
+              "How did Ravi handle download progress and cancellation for students on cellular data?",
+            ],
+          },
         },
         {
           id: "dfc-zoom-restart",
@@ -112,6 +142,16 @@ export const projects: Project[] = [
               alt: "DFC Zoom join preview before entering a live lecture",
             },
           ],
+          ai: {
+            notes: [
+              "After feature_zoom finishes downloading, the app prompts a quick restart so native symbols load cleanly into the Android runtime.",
+              "The target lecture ID is persisted across the restart, followed by camera/microphone permission checks and direct navigation into the Zoom join preview.",
+            ],
+            suggestedQuestions: [
+              "Why does DFC prompt for a restart after feature_zoom finishes downloading?",
+              "How does it return the student to the right lecture after restarting?",
+            ],
+          },
         },
         {
           id: "dfc-zoom-engineering",
@@ -119,6 +159,17 @@ export const projects: Project[] = [
           title: "Native splits, older versions, and low-end devices",
           body: "Moving a 161 MB native SDK out of the base build introduced complex runtime challenges. Dynamic feature modules require SplitCompat classloader handling on older Android versions where dynamic .so libraries aren't automatically in path. On memory-constrained devices, loading heavy C++ binaries in-flight risked native link failures and memory pressure. Resolved these through isolated split loading, defensive runtime fallbacks, and lifecycle patches so host and student video streams worked reliably across both low-end phones and modern Android releases—not just a better store listing.",
           metricIds: [],
+          ai: {
+            notes: [
+              "Older Android versions required SplitCompat classloader handling because dynamically delivered .so native libraries are not automatically on the library search path.",
+              "On memory-constrained devices, loading heavy C++ Zoom binaries in-flight risked native link failures and memory pressure.",
+              "Resolved via isolated split loading, defensive runtime fallbacks, and lifecycle patches across low-end phones and modern Android versions.",
+            ],
+            suggestedQuestions: [
+              "How did SplitCompat and native .so loading issues show up on older Android devices?",
+              "How were low-end device memory pressure and native link failures resolved?",
+            ],
+          },
         },
         {
           id: "dfc-zoom-result",
@@ -131,6 +182,18 @@ export const projects: Project[] = [
             "dfc-zoom-download-time",
             "dfc-zoom-time-improvement",
           ],
+          ai: {
+            notes: [
+              "Google Play Console production figures: 15.9 MB base install + 161 MB on-demand feature_zoom module.",
+              "177 MB prior Zoom-in-base new install -> 15.9 MB base now = 161.1 MB release delivery reduction.",
+              "Base download time measured at 9 s (94 s faster than prior production).",
+              "Separate R8/ProGuard/App Bundle work reduced the base bundle itself from 21.02 MB to 15.9 MB (5.12 MB / 24.36%).",
+            ],
+            suggestedQuestions: [
+              "What is the difference between the 161.1 MB delivery reduction and the 24.36% base bundle reduction?",
+              "What download time improvement did Google Play record?",
+            ],
+          },
         },
       ],
     },
@@ -218,6 +281,15 @@ export const projects: Project[] = [
           title: "One timed attempt",
           body: "The live test client records the attempt. Revisits, option changes, and countdown time stay consistent enough to power scoring, peer comparison, and structured analysis data.",
           metricIds: [],
+          ai: {
+            notes: [
+              "The AptiBooster mobile test client captures question revisits, option changes, and countdown timing during each attempt.",
+              "Keeping that attempt telemetry consistent on-device powers downstream scoring, peer comparison, and analysis.",
+            ],
+            suggestedQuestions: [
+              "What telemetry does the AptiBooster live test client record during an attempt?",
+            ],
+          },
         },
         {
           id: "aptibooster-test-client",
@@ -231,6 +303,14 @@ export const projects: Project[] = [
               alt: "AptiBooster live test with a match-the-following question",
             },
           ],
+          ai: {
+            notes: [
+              "Peer comparison, speed vs. accuracy, difficulty mapping, consistency index, and subject breakdowns all read from the same attempt telemetry produced by the mobile client.",
+            ],
+            suggestedQuestions: [
+              "How do AptiBooster analytics surfaces stay consistent with the test session?",
+            ],
+          },
         },
         {
           id: "aptibooster-analysis-flow",
@@ -252,6 +332,14 @@ export const projects: Project[] = [
               alt: "AptiBooster full test analysis with strength mapping and consistency index",
             },
           ],
+          ai: {
+            notes: [
+              "The backend generates the analysis content; Ravi's mobile app ships the post-test overview, full analysis charts, insight callouts, analytics suggestions, and downloadable reports on production APIs.",
+            ],
+            suggestedQuestions: [
+              "Which parts of AptiBooster's analysis flow are built in the mobile app vs. the backend?",
+            ],
+          },
         },
         {
           id: "aptibooster-home",
@@ -265,6 +353,17 @@ export const projects: Project[] = [
           ],
           // No Home capture in repo yet — keep last analysis screen until a
           // Home (or short cold-start → Home) asset is added.
+          ai: {
+            notes: [
+              "Controlled Flashlight lab on a constrained Android phone before vs. after shipping deferred navigation stacks, lazy loading, and lighter Home content load.",
+              "JS-thread CPU over a 15s Home window dropped from 29.1% to 2.8%; samples >= 70% CPU dropped from 15.6% (11/70) to 0% (0/70); dumpsys Total PSS dropped from 273 MB to 180 MB.",
+              "This Home lab optimization is separate from the 23.7 MB -> 20.4 MB Play release-size reduction.",
+            ],
+            suggestedQuestions: [
+              "How did Ravi fix unresponsive Home taps on low-end Android phones?",
+              "What did the Flashlight Home CPU and memory lab measure?",
+            ],
+          },
         },
         {
           id: "aptibooster-persist",
@@ -272,6 +371,15 @@ export const projects: Project[] = [
           title: "Summaries persist; large payloads stay in memory",
           body: "TanStack Query’s official MMKV persist client replaced a legacy unbounded on-disk cache. Disk writes are throttled. Home, profile, and analytics summaries persist; large test and analysis payloads stay in memory only.",
           metricIds: [],
+          ai: {
+            notes: [
+              "Replaced a legacy unbounded on-disk cache with TanStack Query's official MMKV persist client with throttled disk writes.",
+              "Lightweight Home, profile, and analytics summaries persist to MMKV; large test and analysis payloads stay in memory only to avoid disk bloat.",
+            ],
+            suggestedQuestions: [
+              "Why did AptiBooster switch to selective TanStack Query MMKV persistence?",
+            ],
+          },
         },
         {
           id: "aptibooster-release",
@@ -279,6 +387,15 @@ export const projects: Project[] = [
           title: "A smaller production release",
           body: "The production release is smaller. The figure below is the verified size change on that release.",
           metricIds: ["aptibooster-bundle-optimization"],
+          ai: {
+            notes: [
+              "AptiBooster's production release size dropped from 23.7 MB to 20.4 MB (13.9% reduction).",
+              "Note: this release-size metric is distinct from the constrained-device Flashlight Home lab.",
+            ],
+            suggestedQuestions: [
+              "What was the verified production release-size reduction for AptiBooster?",
+            ],
+          },
         },
       ],
     },
