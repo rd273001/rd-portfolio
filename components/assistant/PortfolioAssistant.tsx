@@ -89,16 +89,10 @@ function StopIcon({ className }: { className?: string }) {
       viewBox="0 0 20 20"
       fill="none"
       aria-hidden="true"
-      className={cn("h-3.5 w-3.5", className)}
+      className={cn("h-5 w-5", className)}
     >
-      <rect
-        x="5.25"
-        y="5.25"
-        width="9.5"
-        height="9.5"
-        rx="1.75"
-        fill="currentColor"
-      />
+      <circle cx="10" cy="10" r="8" className="fill-red-600" />
+      <rect x="7" y="7" width="6" height="6" rx="1.2" className="fill-white" />
     </svg>
   );
 }
@@ -174,9 +168,9 @@ function AssistantLoadingBubble({ onStop }: { onStop: () => void }) {
         <button
           type="button"
           onClick={onStop}
-          className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full border border-neutral-200 bg-white px-2.5 py-0.5 text-[11px] font-medium text-neutral-700 transition hover:border-[#a3a3a3] hover:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950"
+          className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full border border-neutral-200 bg-white px-2.5 py-0.5 text-[11px] font-medium text-neutral-700 transition hover:border-red-200 hover:bg-red-50 hover:text-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600"
         >
-          <StopIcon className="h-2.5 w-2.5" />
+          <StopIcon className="h-3.5 w-3.5" />
           <span>Stop</span>
         </button>
       </div>
@@ -731,7 +725,7 @@ export function PortfolioAssistant() {
                     type="button"
                     onClick={stopGeneration}
                     aria-label="Stop generating response"
-                    className="inline-flex h-10 w-10 shrink-0 cursor-pointer touch-manipulation items-center justify-center rounded-xl border border-neutral-300 bg-neutral-100 text-neutral-900 transition duration-150 ease-out [@media(hover:hover)]:hover:border-[#a3a3a3] [@media(hover:hover)]:hover:bg-neutral-200 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950 motion-reduce:transition-none motion-reduce:active:scale-100"
+                    className="inline-flex h-10 w-10 shrink-0 cursor-pointer touch-manipulation items-center justify-center rounded-xl border border-neutral-300 bg-neutral-100 transition duration-150 ease-out [@media(hover:hover)]:hover:border-red-200 [@media(hover:hover)]:hover:bg-red-50 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 motion-reduce:transition-none motion-reduce:active:scale-100"
                   >
                     <StopIcon />
                   </button>
