@@ -8,6 +8,7 @@ import type {
 
 import { AndroidPhoneFrame } from "../mobile-showcase/AndroidPhoneFrame";
 import { CaseStudyStoryMotion } from "./CaseStudyStoryMotion";
+import { ChapterAskButton } from "./ChapterAskButton";
 
 type CaseStudyStoryProps = {
   story: CaseStudyStoryContent;
@@ -212,6 +213,14 @@ export function CaseStudyStory({ story }: CaseStudyStoryProps) {
                         {chapter.body}
                       </p>
                       <MetricCallouts metrics={metrics} />
+                      {chapter.ai ? (
+                        <ChapterAskButton
+                          chapterId={chapter.id}
+                          chapterTitle={chapter.title}
+                          chapterEyebrow={chapter.eyebrow}
+                          suggestedQuestions={chapter.ai.suggestedQuestions}
+                        />
+                      ) : null}
                     </li>
                   );
                 })}

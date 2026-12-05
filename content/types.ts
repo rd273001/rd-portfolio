@@ -97,6 +97,13 @@ export type CaseStudyStoryScreenshot = {
   alt: string;
 };
 
+export type CaseStudyChapterAi = {
+  /** Verified deep-dive technical notes scoped to this chapter. */
+  notes: string[];
+  /** Suggested questions surfaced when a visitor opens AI on this beat. */
+  suggestedQuestions: string[];
+};
+
 /** One beat of a pinned scroll story. Values come from `metricIds`. */
 export type CaseStudyStoryChapter = {
   id: string;
@@ -111,6 +118,8 @@ export type CaseStudyStoryChapter = {
    * screen, or leave the phone blank on the opening beat.
    */
   screenshots?: CaseStudyStoryScreenshot[];
+  /** Optional verified notes and prompts for chapter-scoped AI Q&A. */
+  ai?: CaseStudyChapterAi;
 };
 
 /**

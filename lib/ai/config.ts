@@ -30,6 +30,8 @@ export const AI_LIMITS = {
   maxPublicHistoryTurns: 4,
   publicRateLimitMax: 12,
   publicRateLimitWindowMs: 10 * 60 * 1000,
+  publicDailyCap: 400,
+  publicDailyWindowMs: 24 * 60 * 60 * 1000,
 } as const;
 
 export function getGeminiApiKey(): string | null {

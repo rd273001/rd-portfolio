@@ -4,11 +4,22 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 
+import {
+  ASSISTANT_OPEN_EVENT,
+  type AssistantOpenDetail,
+} from "@/components/sections/case-study/ChapterAskButton";
 import { AI_LIMITS } from "@/lib/ai/config";
 import type { ResolvedEvidence } from "@/lib/ai/context/portfolioFacts";
 import { cn } from "@/lib/cn";
 
 import { getAssistantSuggestions } from "./assistantSuggestions";
+
+type ChapterScope = {
+  chapterId: string;
+  chapterTitle: string;
+  chapterEyebrow: string;
+  suggestedQuestions: string[];
+};
 
 type MessageItem =
   | {
@@ -198,6 +209,7 @@ export function PortfolioAssistant() {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [messages, setMessages] = useState<MessageItem[]>([]);
+  const [chapterScope, setChapterScope] = useState<ChapterScope | null>(null);
 
   const suggestions = getAssistantSuggestions(pathname);
 
@@ -283,6 +295,30 @@ export function PortfolioAssistant() {
   }, [open, closeDrawer]);
 
   useEffect(() => {
+    const onExternalOpen = (event: Event) => {
+      const detail = (event as CustomEvent<AssistantOpenDetail>).detail;
+      if (detail?.chapterId && detail.chapterTitle) {
+        setChapterScope({
+          chapterId: detail.chapterId,
+          chapterTitle: detail.chapterTitle,
+          chapterEyebrow: detail.chapterEyebrow ?? "Chapter",
+          suggestedQuestions: Array.isArray(detail.suggestedQuestions)
+            ? detail.suggestedQuestions
+            : [],
+        });
+      } else {
+        setChapterScope(null);
+      }
+      openDrawer();
+    };
+
+    window.addEventListener(ASSISTANT_OPEN_EVENT, onExternalOpen);
+    return () => {
+      window.removeEventListener(ASSISTANT_OPEN_EVENT, onExternalOpen);
+    };
+  }, [openDrawer]);
+
+  useEffect(() => {
     if (open && messages.length > 0) {
       listEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
     }
@@ -325,6 +361,7 @@ export function PortfolioAssistant() {
         body: JSON.stringify({
           question,
           pathname,
+          ...(chapterScope ? { chapterId: chapterScope.chapterId } : {}),
           history: historyPayload,
         }),
       });
@@ -552,6 +589,7 @@ export function PortfolioAssistant() {
                       }
                       setLoading(false);
                       setMessages([]);
+                      setChapterScope(null);
                     }}
                     className="rounded-lg px-2 py-1 text-xs font-medium text-neutral-500 transition hover:bg-neutral-100 hover:text-neutral-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950"
                   >
@@ -570,6 +608,27 @@ export function PortfolioAssistant() {
             </header>
 
             <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
+              {chapterScope ? (
+                <div className="flex items-center justify-between gap-3 rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 py-2.5">
+                  <div className="min-w-0">
+                    <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-neutral-500">
+                      {chapterScope.chapterEyebrow}
+                    </p>
+                    <p className="mt-0.5 text-xs font-medium leading-4 text-neutral-900">
+                      {chapterScope.chapterTitle}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setChapterScope(null)}
+                    aria-label="Clear focused chapter context"
+                    className="shrink-0 cursor-pointer touch-manipulation rounded-full border border-neutral-200 bg-white px-2.5 py-1 text-[11px] font-medium text-neutral-600 will-change-[scale] transition-[scale,background-color,border-color,color] duration-200 ease-out [@media(hover:hover)]:hover:border-[#a3a3a3] [@media(hover:hover)]:hover:text-neutral-950 active:scale-95 active:border-[#a3a3a3] active:bg-neutral-100 active:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950 motion-reduce:transition-none motion-reduce:active:scale-100"
+                  >
+                    Clear scope
+                  </button>
+                </div>
+              ) : null}
+
               {messages.length === 0 ? (
                 <div className="space-y-3">
                   <p className="text-xs leading-5 text-neutral-600">
@@ -579,10 +638,15 @@ export function PortfolioAssistant() {
                   </p>
                   <div>
                     <p className="mb-2 font-mono text-[11px] uppercase tracking-[0.14em] text-neutral-500">
-                      Suggested for this page
+                      {chapterScope
+                        ? "Suggested for this chapter"
+                        : "Suggested for this page"}
                     </p>
                     <div className="flex flex-col gap-2">
-                      {suggestions.questions.map((question) => (
+                      {(chapterScope && chapterScope.suggestedQuestions.length > 0
+                        ? chapterScope.suggestedQuestions
+                        : suggestions.questions
+                      ).map((question) => (
                         <button
                           key={question}
                           type="button"

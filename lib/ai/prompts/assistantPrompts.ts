@@ -1,3 +1,4 @@
+import { getStoryChapterContext } from "@/lib/ai/context/chapterContext";
 import { buildPublicPortfolioPacket } from "@/lib/ai/context/publicContext";
 
 export type AssistantHistoryTurn = {
@@ -24,9 +25,30 @@ function describeRouteContext(pathname: string): string {
   return "The visitor is on the main portfolio page (/).";
 }
 
-export function buildPublicAssistantSystemInstruction(pathname: string): string {
+export function buildPublicAssistantSystemInstruction(
+  pathname: string,
+  chapterId?: string,
+): string {
   const publicPacket = buildPublicPortfolioPacket();
   const routeNote = describeRouteContext(pathname);
+  const chapter = chapterId ? getStoryChapterContext(chapterId) : null;
+
+  const chapterLines = chapter
+    ? [
+        "",
+        "FOCUSED CHAPTER CONTEXT (visitor opened AI from this case-study beat):",
+        `Project: ${chapter.projectName} (${chapter.caseStudyHref})`,
+        `Chapter: ${chapter.eyebrow} — ${chapter.title} (id: ${chapter.chapterId})`,
+        `Summary: ${chapter.body}`,
+        ...(chapter.notes.length > 0
+          ? ["Verified technical notes:", ...chapter.notes.map((n) => `- ${n}`)]
+          : []),
+        ...(chapter.metricLines.length > 0
+          ? ["Linked verified metrics:", ...chapter.metricLines.map((m) => `- ${m}`)]
+          : []),
+        "Prioritize answering in the context of this chapter while staying strictly within VERIFIED PUBLIC PORTFOLIO FACTS.",
+      ]
+    : [];
 
   return [
     "You are the public Portfolio Assistant on Ravi Dubey's engineering portfolio (https://ravidubey.in).",
@@ -34,6 +56,7 @@ export function buildPublicAssistantSystemInstruction(pathname: string): string 
     "",
     "CURRENT PAGE CONTEXT:",
     routeNote,
+    ...chapterLines,
     "",
     "STRICT GROUNDING & BEHAVIOR RULES:",
     "1. Answer ONLY using the VERIFIED PUBLIC PORTFOLIO FACTS below. Never invent metrics, percentages, employers, dates, testimonials, or technologies not listed.",
