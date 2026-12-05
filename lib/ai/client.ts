@@ -64,11 +64,14 @@ function toSdkContent(
 function createAttemptSignal(
   timeoutMs: number,
   callerSignal?: AbortSignal,
-): AbortSignal {
+): { signal: AbortSignal; didTimeout: () => boolean } {
   const timeoutSignal = AbortSignal.timeout(timeoutMs);
-  return callerSignal
-    ? AbortSignal.any([callerSignal, timeoutSignal])
-    : timeoutSignal;
+  return {
+    signal: callerSignal
+      ? AbortSignal.any([callerSignal, timeoutSignal])
+      : timeoutSignal,
+    didTimeout: () => timeoutSignal.aborted && !callerSignal?.aborted,
+  };
 }
 
 const FALLBACK_ERROR_CODES = new Set<AiServiceError["code"]>([
@@ -144,7 +147,10 @@ export async function runStructuredInteraction<T>(options: {
     const attemptTimeoutMs = hasNextModel
       ? AI_LIMITS.primaryAttemptTimeoutMs
       : AI_LIMITS.requestTimeoutMs;
-    const attemptSignal = createAttemptSignal(attemptTimeoutMs, options.signal);
+    const { signal: attemptSignal, didTimeout } = createAttemptSignal(
+      attemptTimeoutMs,
+      options.signal,
+    );
 
     try {
       const response = await client.interactions.create(
@@ -206,7 +212,14 @@ export async function runStructuredInteraction<T>(options: {
         );
       }
     } catch (error) {
-      const normalized = normalizeAiError(error);
+      const normalized = didTimeout()
+        ? new AiServiceError(
+            "timeout",
+            "The AI request timed out. Please try again.",
+            504,
+            true,
+          )
+        : normalizeAiError(error);
       lastError = normalized;
 
       if (
