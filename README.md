@@ -8,15 +8,17 @@ Built with Next.js (App Router), TypeScript, and Tailwind CSS. Professional copy
 
 - Next.js 16 · React 19 · TypeScript
 - Tailwind CSS 4
-- GSAP + ScrollTrigger for the career journey and the DFC case-study delivery story
+- GSAP + ScrollTrigger for the career journey and the DFC + AptiBooster case-study stories
 - React Three Fiber + Drei for the screenshot-gated mobile showcase
+- Google Gemini Interactions API (`@google/genai`, free-tier only) for the fact-grounded public Portfolio Assistant and private Job-Prep Workbench
 
-The work section lazy-loads the WebGL phone when DFC App and AptiBooster
+The work section lazy-loads the WebGL phone when DFC and AptiBooster
 have real screenshot files, the viewport is desktop-width, WebGL is
 available, and reduced motion is off. Otherwise the same screenshots
 render as a static product presentation.
 
-SEO, robots, sitemap, and generated Open Graph images live in `app/`.
+SEO, robots, sitemap, homepage Open Graph preview (`app/opengraph-image.png`),
+and route-level generated Open Graph images live in `app/`.
 Canonical domain is `https://ravidubey.in`.
 
 ## Local development
@@ -38,7 +40,7 @@ If `npm install` skips Tailwind native bindings, run:
 npm install --os win32 --cpu x64
 ```
 
-Production builds use Webpack (`npm run build`) on this setup. See `AGENTS.md` for details.
+Production builds use Webpack (`npm run build`) on this setup; for local dev on Windows without native Lightning CSS bindings, run `npx next dev --webpack`. See `AGENTS.md` for details.
 
 ## Scripts
 
@@ -54,11 +56,11 @@ Production builds use Webpack (`npm run build`) on this setup. See `AGENTS.md` f
 ## Repository layout
 
 ```text
-app/                 Routes, layout, global styles
-app/admin/           Protected feedback dashboard
-components/          UI primitives and page sections
-content/             Typed profile, projects, metrics, etc.
-lib/                 Shared helpers (auth, contact, feedback)
+app/                 Routes, layout, global styles, and API handlers
+app/admin/           Auth.js-protected feedback dashboard and AI Job-Prep Workbench
+components/          UI primitives, page sections, and Portfolio Assistant drawer
+content/             Typed profile, projects, metrics, experience, skills, etc.
+lib/                 Shared helpers (auth, contact, feedback, and lib/ai/*)
 supabase/migrations/ SQL for the feedback table
 .cursor/rules/       Cursor Agent rules for this repo
 AGENTS.md            Architecture, PR plan, agent prompts
@@ -66,7 +68,7 @@ AGENTS.md            Architecture, PR plan, agent prompts
 
 ## Content
 
-Edit verified facts in `content/*.ts`. Search `TODO_` for placeholders that still need real data (education, dates, testimonials). Do not invent metrics or employers in components.
+Edit verified facts in `content/*.ts`. Search `TODO_` for any remaining explicit placeholders. Never invent metrics, dates, or employers in components.
 
 ## Roadmap
 
@@ -110,6 +112,18 @@ Private feedback is emailed and stored as `pending`. The public “What collabor
 5. Open `/admin` and sign in with an allowlisted Google account.
 
 Sessions are httpOnly JWTs (8 hours). Login attempts are rate-limited. Every publish / archive / delete checks the allowlist on the server.
+
+## AI features (Gemini Developer API — free tier)
+
+Both AI surfaces use `@google/genai` against the Gemini Interactions API (`v1beta`) with structured JSON schemas and strictly free-tier models (`gemini-3.8-flash` default, with automatic failover to `gemini-3.5-flash-lite` and `gemini-3.1-flash-lite` on `503` / `429` / `14 s` attempt timeout). Paid-tier models are never auto-selected.
+
+1. Create a free-tier API key in [Google AI Studio](https://aistudio.google.com/).
+2. Set `GEMINI_API_KEY` and optional `GEMINI_MODEL` in `.env.local` (and server environment variables on Vercel). Never prefix them with `NEXT_PUBLIC_`.
+
+Surfaces included:
+
+- **Public Portfolio Assistant (`POST /api/assistant`):** Route-aware Q&A drawer across public pages, grounded strictly in verified public facts from `lib/ai/context/portfolioFacts.ts` with server-resolved evidence links, per-IP rate limiting, in-flight request cancellation, and inline turn retry.
+- **Admin Job-Prep Workbench (`/admin/job-prep`, `POST /api/admin/job-prep`):** Protected by the same Auth.js Google email allowlist (`requireAdmin()`). Supports pasted job descriptions, server-side job URL extraction, multimodal JD/form screenshots, ATS alignment scoring, application question drafting, and grounded LaTeX resume tailoring across master resume variants.
 
 Full agent workflow, model usage, and copy-paste prompts: **`AGENTS.md`**.
 
