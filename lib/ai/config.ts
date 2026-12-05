@@ -22,7 +22,7 @@ export const AI_LIMITS = {
   requestTimeoutMs: 45_000,
   /** Output token caps per feature to protect free-tier TPM/RPD budgets. */
   maxOutputTokensAdmin: 4_096,
-  maxOutputTokensPublic: 768,
+  maxOutputTokensPublic: 2_048,
   /** Public assistant input & rate-limit bounds. */
   maxPublicQuestionChars: 500,
   maxPublicHistoryTurns: 4,

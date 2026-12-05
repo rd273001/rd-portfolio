@@ -128,6 +128,7 @@ export async function POST(request: Request) {
       ],
       schema: PUBLIC_ASSISTANT_JSON_SCHEMA,
       maxOutputTokens: AI_LIMITS.maxOutputTokensPublic,
+      thinkingLevel: "low",
       signal: request.signal,
     });
 

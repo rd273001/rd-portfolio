@@ -107,11 +107,26 @@ function stripJsonFence(raw: string): string {
   return trimmed;
 }
 
+function parseJsonPayload<T>(raw: string): T {
+  const cleaned = stripJsonFence(raw);
+  try {
+    return JSON.parse(cleaned) as T;
+  } catch {
+    const start = cleaned.indexOf("{");
+    const end = cleaned.lastIndexOf("}");
+    if (start !== -1 && end > start) {
+      return JSON.parse(cleaned.slice(start, end + 1)) as T;
+    }
+    throw new SyntaxError("Malformed JSON payload");
+  }
+}
+
 export async function runStructuredInteraction<T>(options: {
   systemInstruction: string;
   parts: MultimodalPart[];
   schema: Record<string, unknown>;
   maxOutputTokens?: number;
+  thinkingLevel?: Interactions.ThinkingLevel;
   signal?: AbortSignal;
 }): Promise<{ data: T; model: string }> {
   const client = getClient();
@@ -130,6 +145,9 @@ export async function runStructuredInteraction<T>(options: {
           generation_config: {
             max_output_tokens:
               options.maxOutputTokens ?? AI_LIMITS.maxOutputTokensAdmin,
+            ...(options.thinkingLevel && model.startsWith("gemini-")
+              ? { thinking_level: options.thinkingLevel }
+              : {}),
           },
           response_format: {
             type: "text",
@@ -146,6 +164,11 @@ export async function runStructuredInteraction<T>(options: {
 
       const text = stripJsonFence(extractInteractionText(response));
       if (!text) {
+        console.error("[ai] empty interaction response", {
+          model,
+          status: response.status,
+          usage: response.usage,
+        });
         throw new AiServiceError(
           "stream_interrupted",
           "The model returned an empty response. Please try again.",
@@ -155,9 +178,15 @@ export async function runStructuredInteraction<T>(options: {
       }
 
       try {
-        const parsed = JSON.parse(text) as T;
+        const parsed = parseJsonPayload<T>(text);
         return { data: parsed, model };
       } catch {
+        console.error("[ai] incomplete or malformed JSON response", {
+          model,
+          status: response.status,
+          textLength: text.length,
+          usage: response.usage,
+        });
         throw new AiServiceError(
           "stream_interrupted",
           "The model response was incomplete or malformed JSON. Please retry.",
@@ -192,6 +221,7 @@ export async function createStreamingInteraction(options: {
   systemInstruction: string;
   input: NonNullable<Interactions.Interaction["input"]>;
   maxOutputTokens?: number;
+  thinkingLevel?: Interactions.ThinkingLevel;
   signal?: AbortSignal;
 }) {
   const client = getClient();
