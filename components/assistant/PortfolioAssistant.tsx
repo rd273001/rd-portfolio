@@ -24,6 +24,8 @@ type MessageItem =
     followUps: string[];
     outOfScope?: boolean;
     error?: boolean;
+    cancelled?: boolean;
+    retryQuestion?: string;
   };
 
 function SparkIcon({ className }: { className?: string }) {
@@ -81,13 +83,72 @@ function SendIcon({ className }: { className?: string }) {
   );
 }
 
+function StopIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 20 20"
+      fill="none"
+      aria-hidden="true"
+      className={cn("h-3.5 w-3.5", className)}
+    >
+      <rect
+        x="5.25"
+        y="5.25"
+        width="9.5"
+        height="9.5"
+        rx="1.75"
+        fill="currentColor"
+      />
+    </svg>
+  );
+}
+
+function RetryIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 20 20"
+      fill="none"
+      aria-hidden="true"
+      className={cn("h-3.5 w-3.5 shrink-0", className)}
+    >
+      <path
+        d="M15.5 10A5.5 5.5 0 1 1 13.85 6.07L15.5 7.75M15.5 4.25V7.75H12"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function buildCompletedHistory(
+  items: MessageItem[],
+): Array<{ role: "user" | "assistant"; text: string }> {
+  const completed: Array<{ role: "user" | "assistant"; text: string }> = [];
+
+  for (let i = 0; i < items.length; i += 1) {
+    const current = items[i];
+    if (current.role === "assistant" && current.error) {
+      continue;
+    }
+    const next = items[i + 1];
+    if (current.role === "user" && next?.role === "assistant" && next.error) {
+      continue;
+    }
+    completed.push({ role: current.role, text: current.text });
+  }
+
+  return completed.slice(-AI_LIMITS.maxPublicHistoryTurns);
+}
+
 const LOADING_STEPS = [
   "Checking verified portfolio facts...",
   "Cross-checking metrics & evidence...",
   "Formatting grounded answer...",
 ] as const;
 
-function AssistantLoadingBubble() {
+function AssistantLoadingBubble({ onStop }: { onStop: () => void }) {
   const [stepIndex, setStepIndex] = useState(0);
 
   useEffect(() => {
@@ -105,9 +166,19 @@ function AssistantLoadingBubble() {
       aria-live="polite"
       className="space-y-2.5 rounded-2xl border border-neutral-200 bg-neutral-50 px-3.5 py-3"
     >
-      <div className="flex items-center gap-2 text-xs font-medium text-neutral-600">
-        <SparkIcon className="h-3.5 w-3.5 animate-pulse text-neutral-500 motion-reduce:animate-none" />
-        <span>{LOADING_STEPS[stepIndex]}</span>
+      <div className="flex items-center justify-between gap-2 text-xs font-medium text-neutral-600">
+        <div className="flex min-w-0 items-center gap-2">
+          <SparkIcon className="h-3.5 w-3.5 animate-pulse text-neutral-500 motion-reduce:animate-none" />
+          <span className="truncate">{LOADING_STEPS[stepIndex]}</span>
+        </div>
+        <button
+          type="button"
+          onClick={onStop}
+          className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full border border-neutral-200 bg-white px-2.5 py-0.5 text-[11px] font-medium text-neutral-700 transition hover:border-[#a3a3a3] hover:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950"
+        >
+          <StopIcon className="h-2.5 w-2.5" />
+          <span>Stop</span>
+        </button>
       </div>
       <div className="space-y-1.5" aria-hidden="true">
         <div className="h-2.5 w-[92%] animate-pulse rounded-full bg-neutral-200/80 motion-reduce:animate-none" />
@@ -129,10 +200,10 @@ export function PortfolioAssistant() {
   const [open, setOpen] = useState(false);
   const [entered, setEntered] = useState(false);
   const closeTimerRef = useRef<number | null>(null);
+  const abortControllerRef = useRef<AbortController | null>(null);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [messages, setMessages] = useState<MessageItem[]>([]);
-  const [errorBanner, setErrorBanner] = useState<string | null>(null);
 
   const suggestions = getAssistantSuggestions(pathname);
 
@@ -173,6 +244,11 @@ export function PortfolioAssistant() {
     return () => {
       if (closeTimerRef.current !== null) {
         window.clearTimeout(closeTimerRef.current);
+      }
+      if (abortControllerRef.current !== null) {
+        const controller = abortControllerRef.current;
+        abortControllerRef.current = null;
+        controller.abort();
       }
     };
   }, []);
@@ -231,42 +307,37 @@ export function PortfolioAssistant() {
     el.style.overflowY = el.scrollHeight > maxHeight ? "auto" : "hidden";
   }, [input, open]);
 
-  async function askQuestion(rawText: string) {
-    const question = rawText.trim();
-    if (!question || loading) {
+  function stopGeneration() {
+    const controller = abortControllerRef.current;
+    if (!controller) {
       return;
     }
+    controller.abort();
+  }
 
-    setErrorBanner(null);
-    setInput("");
-
-    const userMsg: MessageItem = {
-      id: `user-${++nextIdRef.current}`,
-      role: "user",
-      text: question,
-    };
-
-    const historyPayload = messages
-      .filter((msg) => !("error" in msg && msg.error))
-      .slice(-AI_LIMITS.maxPublicHistoryTurns)
-      .map((msg) => ({
-        role: msg.role,
-        text: msg.text,
-      }));
-
-    setMessages((prev) => [...prev, userMsg]);
+  async function runAssistantRequest(
+    question: string,
+    historyPayload: Array<{ role: "user" | "assistant"; text: string }>,
+  ) {
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
     setLoading(true);
 
     try {
       const response = await fetch("/api/assistant", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        signal: controller.signal,
         body: JSON.stringify({
           question,
           pathname,
           history: historyPayload,
         }),
       });
+
+      if (abortControllerRef.current !== controller) {
+        return;
+      }
 
       const payload = (await response.json().catch(() => ({}))) as {
         answer?: string;
@@ -281,7 +352,16 @@ export function PortfolioAssistant() {
         const message =
           payload.error ||
           "Could not get an answer right now. Please try again shortly.";
-        setErrorBanner(message);
+        const errorMsg: MessageItem = {
+          id: `assistant-${++nextIdRef.current}`,
+          role: "assistant",
+          text: message,
+          evidence: [],
+          followUps: [],
+          error: true,
+          retryQuestion: question,
+        };
+        setMessages((prev) => [...prev, errorMsg]);
         return;
       }
 
@@ -296,17 +376,106 @@ export function PortfolioAssistant() {
 
       setMessages((prev) => [...prev, assistantMsg]);
     } catch {
-      setErrorBanner(
-        "Network error while reaching the assistant. Please check your connection and try again.",
-      );
+      if (abortControllerRef.current !== controller) {
+        return;
+      }
+
+      if (controller.signal.aborted) {
+        const stoppedMsg: MessageItem = {
+          id: `assistant-${++nextIdRef.current}`,
+          role: "assistant",
+          text: "Generation stopped.",
+          evidence: [],
+          followUps: [],
+          error: true,
+          cancelled: true,
+          retryQuestion: question,
+        };
+        setMessages((prev) => [...prev, stoppedMsg]);
+        return;
+      }
+
+      const networkErrorMsg: MessageItem = {
+        id: `assistant-${++nextIdRef.current}`,
+        role: "assistant",
+        text: "Network error while reaching the assistant. Please check your connection and try again.",
+        evidence: [],
+        followUps: [],
+        error: true,
+        retryQuestion: question,
+      };
+      setMessages((prev) => [...prev, networkErrorMsg]);
     } finally {
-      setLoading(false);
+      if (abortControllerRef.current === controller) {
+        abortControllerRef.current = null;
+        setLoading(false);
+      }
     }
+  }
+
+  async function askQuestion(rawText: string) {
+    const question = rawText.trim();
+    if (!question || loading) {
+      return;
+    }
+
+    setInput("");
+
+    const userMsg: MessageItem = {
+      id: `user-${++nextIdRef.current}`,
+      role: "user",
+      text: question,
+    };
+
+    const historyPayload = buildCompletedHistory(messages);
+    setMessages((prev) => [...prev, userMsg]);
+    await runAssistantRequest(question, historyPayload);
+  }
+
+  async function retryTurn(errorMessageId: string, rawRetryQuestion?: string) {
+    const question = rawRetryQuestion?.trim();
+    if (!question || loading) {
+      return;
+    }
+
+    const errorIdx = messages.findIndex((msg) => msg.id === errorMessageId);
+    if (errorIdx === -1) {
+      await askQuestion(question);
+      return;
+    }
+
+    const isLatestTurn = errorIdx === messages.length - 1;
+    if (isLatestTurn) {
+      const priorMessages = messages.slice(0, Math.max(0, errorIdx - 1));
+      const historyPayload = buildCompletedHistory(priorMessages);
+      setMessages((prev) => prev.filter((msg) => msg.id !== errorMessageId));
+      await runAssistantRequest(question, historyPayload);
+      return;
+    }
+
+    const pairedUserId =
+      errorIdx > 0 &&
+      messages[errorIdx - 1]?.role === "user" &&
+      messages[errorIdx - 1]?.text === question
+        ? messages[errorIdx - 1]?.id
+        : null;
+
+    const remaining = messages.filter(
+      (msg) => msg.id !== errorMessageId && msg.id !== pairedUserId,
+    );
+    const historyPayload = buildCompletedHistory(remaining);
+    const freshUserMsg: MessageItem = {
+      id: `user-${++nextIdRef.current}`,
+      role: "user",
+      text: question,
+    };
+
+    setMessages([...remaining, freshUserMsg]);
+    await runAssistantRequest(question, historyPayload);
   }
 
   function selectPrompt(question: string) {
     setInput(question);
-    setErrorBanner(null);
     requestAnimationFrame(() => {
       inputRef.current?.focus();
     });
@@ -378,12 +547,17 @@ export function PortfolioAssistant() {
               </div>
 
               <div className="flex items-center gap-1.5">
-                {messages.length > 0 ? (
+                {messages.length > 0 || loading ? (
                   <button
                     type="button"
                     onClick={() => {
+                      if (abortControllerRef.current !== null) {
+                        const controller = abortControllerRef.current;
+                        abortControllerRef.current = null;
+                        controller.abort();
+                      }
+                      setLoading(false);
                       setMessages([]);
-                      setErrorBanner(null);
                     }}
                     className="rounded-lg px-2 py-1 text-xs font-medium text-neutral-500 transition hover:bg-neutral-100 hover:text-neutral-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950"
                   >
@@ -441,6 +615,41 @@ export function PortfolioAssistant() {
                       );
                     }
 
+                    if (message.error) {
+                      return (
+                        <div
+                          key={message.id}
+                          role={message.cancelled ? "status" : "alert"}
+                          className={cn(
+                            "flex items-start justify-between gap-3 rounded-2xl rounded-bl-sm border px-3.5 py-2.5 text-xs leading-5",
+                            message.cancelled
+                              ? "border-neutral-200 bg-neutral-50 text-neutral-600"
+                              : "border-red-200 bg-red-50 text-red-700",
+                          )}
+                        >
+                          <span className="min-w-0 flex-1">{message.text}</span>
+                          {message.retryQuestion ? (
+                            <button
+                              type="button"
+                              disabled={loading}
+                              onClick={() =>
+                                void retryTurn(message.id, message.retryQuestion)
+                              }
+                              className={cn(
+                                "inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full border bg-white px-2.5 py-1 text-[11px] font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
+                                message.cancelled
+                                  ? "border-neutral-200 text-neutral-700 hover:border-[#a3a3a3] hover:text-neutral-950 focus-visible:outline-neutral-950"
+                                  : "border-red-200 text-red-700 hover:border-red-300 hover:text-red-900 focus-visible:outline-red-700",
+                              )}
+                            >
+                              <RetryIcon />
+                              <span>Retry</span>
+                            </button>
+                          ) : null}
+                        </div>
+                      );
+                    }
+
                     return (
                       <div key={message.id} className="space-y-2.5">
                         <div className="rounded-2xl rounded-bl-sm border border-neutral-200 bg-neutral-50 px-3.5 py-3 text-xs leading-5 text-neutral-800 whitespace-pre-line">
@@ -486,18 +695,11 @@ export function PortfolioAssistant() {
                     );
                   })}
 
-                  {loading ? <AssistantLoadingBubble /> : null}
+                  {loading ? (
+                    <AssistantLoadingBubble onStop={stopGeneration} />
+                  ) : null}
                 </div>
               )}
-
-              {errorBanner ? (
-                <div
-                  role="alert"
-                  className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs leading-5 text-red-700"
-                >
-                  {errorBanner}
-                </div>
-              ) : null}
 
               <div ref={listEndRef} />
             </div>
@@ -524,14 +726,25 @@ export function PortfolioAssistant() {
                   aria-label="Ask a question about Ravi Dubey's portfolio"
                   className="no-scrollbar min-h-10 max-h-25 min-w-0 flex-1 resize-none rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 py-2.5 text-xs leading-5 text-neutral-950 placeholder:text-neutral-400 transition-[border-color,background-color] focus:border-[#a3a3a3] focus:bg-white focus:outline-none disabled:opacity-60"
                 />
-                <button
-                  type="submit"
-                  disabled={loading || !input.trim()}
-                  aria-label="Send question"
-                  className="inline-flex h-10 w-10 shrink-0 cursor-pointer touch-manipulation items-center justify-center rounded-xl bg-foreground text-background transition duration-150 ease-out [@media(hover:hover)]:hover:opacity-90 active:scale-95 active:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground disabled:cursor-not-allowed disabled:opacity-40 disabled:active:scale-100 motion-reduce:transition-none motion-reduce:active:scale-100"
-                >
-                  <SendIcon />
-                </button>
+                {loading ? (
+                  <button
+                    type="button"
+                    onClick={stopGeneration}
+                    aria-label="Stop generating response"
+                    className="inline-flex h-10 w-10 shrink-0 cursor-pointer touch-manipulation items-center justify-center rounded-xl border border-neutral-300 bg-neutral-100 text-neutral-900 transition duration-150 ease-out [@media(hover:hover)]:hover:border-[#a3a3a3] [@media(hover:hover)]:hover:bg-neutral-200 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950 motion-reduce:transition-none motion-reduce:active:scale-100"
+                  >
+                    <StopIcon />
+                  </button>
+                ) : (
+                  <button
+                    type="submit"
+                    disabled={!input.trim()}
+                    aria-label="Send question"
+                    className="inline-flex h-10 w-10 shrink-0 cursor-pointer touch-manipulation items-center justify-center rounded-xl bg-foreground text-background transition duration-150 ease-out [@media(hover:hover)]:hover:opacity-90 active:scale-95 active:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground disabled:cursor-not-allowed disabled:opacity-40 disabled:active:scale-100 motion-reduce:transition-none motion-reduce:active:scale-100"
+                  >
+                    <SendIcon />
+                  </button>
+                )}
               </div>
             </form>
           </section>
