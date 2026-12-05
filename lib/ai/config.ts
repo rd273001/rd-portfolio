@@ -18,8 +18,10 @@ export const AI_LIMITS = {
     "image/jpeg",
     "image/webp",
   ] as readonly string[],
-  /** Request timeout applied to upstream Gemini calls. */
+  /** Request timeout applied to upstream Gemini calls (final/single attempt). */
   requestTimeoutMs: 45_000,
+  /** Shorter per-attempt timeout when free-tier fallback models remain. */
+  primaryAttemptTimeoutMs: 14_000,
   /** Output token caps per feature to protect free-tier TPM/RPD budgets. */
   maxOutputTokensAdmin: 4_096,
   maxOutputTokensPublic: 2_048,

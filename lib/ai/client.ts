@@ -2,7 +2,11 @@ import { GoogleGenAI, type Interactions } from "@google/genai";
 
 import { AI_LIMITS, getGeminiApiKey } from "./config";
 import { AiServiceError, normalizeAiError } from "./errors";
-import { getConfiguredModel, isAllowlistedFreeModel } from "./models";
+import {
+  getConfiguredModel,
+  getFreeTierModelChain,
+  isAllowlistedFreeModel,
+} from "./models";
 
 let cachedClient: { apiKey: string; client: GoogleGenAI } | null = null;
 
@@ -57,23 +61,22 @@ function toSdkContent(
   );
 }
 
-function wait(ms: number, signal?: AbortSignal): Promise<void> {
-  return new Promise((resolve, reject) => {
-    if (signal?.aborted) {
-      reject(new DOMException("Aborted", "AbortError"));
-      return;
-    }
-    const timer = setTimeout(() => {
-      signal?.removeEventListener("abort", onAbort);
-      resolve();
-    }, ms);
-    const onAbort = () => {
-      clearTimeout(timer);
-      reject(new DOMException("Aborted", "AbortError"));
-    };
-    signal?.addEventListener("abort", onAbort, { once: true });
-  });
+function createAttemptSignal(
+  timeoutMs: number,
+  callerSignal?: AbortSignal,
+): AbortSignal {
+  const timeoutSignal = AbortSignal.timeout(timeoutMs);
+  return callerSignal
+    ? AbortSignal.any([callerSignal, timeoutSignal])
+    : timeoutSignal;
 }
+
+const FALLBACK_ERROR_CODES = new Set<AiServiceError["code"]>([
+  "provider_unavailable",
+  "quota_exceeded",
+  "timeout",
+  "stream_interrupted",
+]);
 
 function extractInteractionText(interaction: Interactions.Interaction): string {
   if (typeof interaction.output_text === "string" && interaction.output_text) {
@@ -130,11 +133,19 @@ export async function runStructuredInteraction<T>(options: {
   signal?: AbortSignal;
 }): Promise<{ data: T; model: string }> {
   const client = getClient();
-  const model = resolveFreeTierModel();
+  const primaryModel = resolveFreeTierModel();
+  const modelChain = getFreeTierModelChain(primaryModel);
 
-  const maxAttempts = 2; // At most 1 bounded retry for transient 503 ONLY.
+  let lastError: AiServiceError | null = null;
 
-  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+  for (let i = 0; i < modelChain.length; i += 1) {
+    const model = modelChain[i];
+    const hasNextModel = i < modelChain.length - 1;
+    const attemptTimeoutMs = hasNextModel
+      ? AI_LIMITS.primaryAttemptTimeoutMs
+      : AI_LIMITS.requestTimeoutMs;
+    const attemptSignal = createAttemptSignal(attemptTimeoutMs, options.signal);
+
     try {
       const response = await client.interactions.create(
         {
@@ -156,9 +167,9 @@ export async function runStructuredInteraction<T>(options: {
           },
         },
         {
-          timeout_ms: AI_LIMITS.requestTimeoutMs,
+          timeout_ms: attemptTimeoutMs,
           retries: { strategy: "none" },
-          ...(options.signal ? { fetchOptions: { signal: options.signal } } : {}),
+          fetchOptions: { signal: attemptSignal },
         },
       );
 
@@ -196,24 +207,33 @@ export async function runStructuredInteraction<T>(options: {
       }
     } catch (error) {
       const normalized = normalizeAiError(error);
-      // Never retry quota exhaustion (429), validation, auth, or aborts.
+      lastError = normalized;
+
       if (
-        attempt < maxAttempts &&
-        normalized.code === "provider_unavailable" &&
+        hasNextModel &&
+        FALLBACK_ERROR_CODES.has(normalized.code) &&
         !options.signal?.aborted
       ) {
-        await wait(700, options.signal);
+        console.warn("[ai] falling back to next free-tier model", {
+          from: model,
+          to: modelChain[i + 1],
+          reason: normalized.code,
+        });
         continue;
       }
+
       throw normalized;
     }
   }
 
-  throw new AiServiceError(
-    "internal_error",
-    "Unexpected termination while running AI request.",
-    500,
-    false,
+  throw (
+    lastError ??
+    new AiServiceError(
+      "internal_error",
+      "Unexpected termination while running AI request.",
+      500,
+      false,
+    )
   );
 }
 
