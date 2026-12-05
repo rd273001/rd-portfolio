@@ -81,6 +81,43 @@ function SendIcon({ className }: { className?: string }) {
   );
 }
 
+const LOADING_STEPS = [
+  "Checking verified portfolio facts...",
+  "Cross-checking metrics & evidence...",
+  "Formatting grounded answer...",
+] as const;
+
+function AssistantLoadingBubble() {
+  const [stepIndex, setStepIndex] = useState(0);
+
+  useEffect(() => {
+    const t1 = window.setTimeout(() => setStepIndex(1), 1600);
+    const t2 = window.setTimeout(() => setStepIndex(2), 3800);
+    return () => {
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+    };
+  }, []);
+
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="space-y-2.5 rounded-2xl border border-neutral-200 bg-neutral-50 px-3.5 py-3"
+    >
+      <div className="flex items-center gap-2 text-xs font-medium text-neutral-600">
+        <SparkIcon className="h-3.5 w-3.5 animate-pulse text-neutral-500 motion-reduce:animate-none" />
+        <span>{LOADING_STEPS[stepIndex]}</span>
+      </div>
+      <div className="space-y-1.5" aria-hidden="true">
+        <div className="h-2.5 w-[92%] animate-pulse rounded-full bg-neutral-200/80 motion-reduce:animate-none" />
+        <div className="h-2.5 w-[78%] animate-pulse rounded-full bg-neutral-200/70 [animation-delay:150ms] motion-reduce:animate-none" />
+        <div className="h-2.5 w-[54%] animate-pulse rounded-full bg-neutral-200/60 [animation-delay:300ms] motion-reduce:animate-none" />
+      </div>
+    </div>
+  );
+}
+
 export function PortfolioAssistant() {
   const pathname = usePathname() || "/";
   const headingId = useId();
@@ -449,12 +486,7 @@ export function PortfolioAssistant() {
                     );
                   })}
 
-                  {loading ? (
-                    <div className="flex items-center gap-2 rounded-2xl border border-neutral-200 bg-neutral-50 px-3.5 py-2.5 text-xs text-neutral-500">
-                      <span className="h-2 w-2 animate-pulse rounded-full bg-neutral-400" />
-                      <span>Checking verified portfolio facts...</span>
-                    </div>
-                  ) : null}
+                  {loading ? <AssistantLoadingBubble /> : null}
                 </div>
               )}
 
