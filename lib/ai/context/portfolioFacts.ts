@@ -219,19 +219,27 @@ export type ResolvedEvidence = {
  * Drops unknown or fabricated IDs so URLs/evidence links can never be invented.
  */
 export function resolveEvidenceLinks(factIds: string[]): ResolvedEvidence[] {
-  const seen = new Set<string>();
+  const seenIds = new Set<string>();
+  const seenTargets = new Set<string>();
   const resolved: ResolvedEvidence[] = [];
 
   for (const rawId of factIds) {
     const id = rawId.trim();
-    if (!id || seen.has(id)) {
+    if (!id || seenIds.has(id)) {
       continue;
     }
     const found = FACT_BY_ID.get(id);
     if (!found) {
       continue;
     }
-    seen.add(id);
+    seenIds.add(id);
+
+    const targetKey = `${found.evidencePath}::${found.evidenceLabel}`;
+    if (seenTargets.has(targetKey)) {
+      continue;
+    }
+    seenTargets.add(targetKey);
+
     resolved.push({
       id: found.id,
       label: found.evidenceLabel,
