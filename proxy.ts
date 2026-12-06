@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 
 import { auth } from "@/auth";
+import {
+  ANALYTICS_IGNORE_COOKIE,
+  ANALYTICS_IGNORE_COOKIE_MAX_AGE,
+} from "@/lib/analytics/constants";
 import { isAllowlisted } from "@/lib/auth/allowlist";
 import { AUTH_RATE_LIMIT_MAX, AUTH_RATE_LIMIT_WINDOW_MS } from "@/lib/auth/limits";
 import { consumeRateLimit, getRequestIp } from "@/lib/contact/rate-limit";
@@ -26,7 +30,17 @@ export const proxy = auth((request) => {
 
   if (pathname === "/admin/login") {
     if (allowed) {
-      return NextResponse.redirect(new URL("/admin/feedback", request.nextUrl));
+      const response = NextResponse.redirect(
+        new URL("/admin/feedback", request.nextUrl),
+      );
+      response.cookies.set(ANALYTICS_IGNORE_COOKIE, "1", {
+        httpOnly: true,
+        sameSite: "lax",
+        secure: process.env.NODE_ENV === "production",
+        path: "/",
+        maxAge: ANALYTICS_IGNORE_COOKIE_MAX_AGE,
+      });
+      return response;
     }
 
     return;
@@ -37,10 +51,22 @@ export const proxy = auth((request) => {
     login.searchParams.set("callbackUrl", `${pathname}${request.nextUrl.search}`);
     return NextResponse.redirect(login);
   }
+
+  if (pathname.startsWith("/admin") && allowed) {
+    const response = NextResponse.next();
+    response.cookies.set(ANALYTICS_IGNORE_COOKIE, "1", {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      path: "/",
+      maxAge: ANALYTICS_IGNORE_COOKIE_MAX_AGE,
+    });
+    return response;
+  }
 });
 
 export const config = {
   matcher: ["/admin", "/admin/:path*", "/api/auth/:path*"],
 };
 
-export default proxy;
+export default proxy;
