@@ -7,6 +7,7 @@ import { cn } from "@/lib/cn";
 
 const ADMIN_NAV_ITEMS = [
   { href: "/admin/feedback", label: "Feedback" },
+  { href: "/admin/analytics", label: "Visitors" },
   { href: "/admin/job-prep", label: "Job Prep" },
 ] as const;
 
@@ -18,7 +19,7 @@ export function AdminNavLinks({ className }: AdminNavLinksProps) {
   const pathname = usePathname() || "";
 
   return (
-    <div className={cn("flex items-center gap-4", className)}>
+    <div className={cn("flex flex-wrap items-center gap-x-3 gap-y-1 sm:gap-x-4", className)}>
       {ADMIN_NAV_ITEMS.map((item) => {
         const active =
           pathname === item.href || pathname.startsWith(`${item.href}/`);

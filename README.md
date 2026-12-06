@@ -57,7 +57,7 @@ Production builds use Webpack (`npm run build`) on this setup; for local dev on 
 
 ```text
 app/                 Routes, layout, global styles, and API handlers
-app/admin/           Auth.js-protected feedback dashboard and AI Job-Prep Workbench
+app/admin/           Auth.js-protected feedback dashboard, visitor analytics, and AI Job-Prep Workbench
 components/          UI primitives, page sections, and Portfolio Assistant drawer
 content/             Typed profile, projects, metrics, experience, skills, etc.
 lib/                 Shared helpers (auth, contact, feedback, and lib/ai/*)
@@ -107,11 +107,15 @@ Private feedback is emailed and stored as `pending`. The public “What collabor
 
 1. Create a Google Cloud OAuth client (Web). Authorized redirect URIs: `http://localhost:3000/api/auth/callback/google` and `https://ravidubey.in/api/auth/callback/google`.
 2. Generate `AUTH_SECRET` (`npx auth secret`). Set `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`, and `ADMIN_EMAIL_ALLOWLIST` (comma-separated Google emails).
-3. Create a Supabase project. Run `supabase/migrations/20261012_feedback_submissions.sql` in the SQL editor.
+3. Create a Supabase project. Run the SQL migrations in `supabase/migrations/` (`20261012_feedback_submissions.sql`, `20261205_assistant_rate_limits.sql`, and `20261206_portfolio_analytics.sql`) in the SQL editor.
 4. Set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`. Do **not** prefix these with `NEXT_PUBLIC_`.
 5. Open `/admin` and sign in with an allowlisted Google account.
 
 Sessions are httpOnly JWTs (8 hours). Login attempts are rate-limited. Every publish / archive / delete checks the allowlist on the server.
+
+## Private visitor analytics (`/admin/analytics`)
+
+Production visits on `ravidubey.in` are recorded privately in Supabase (`POST /api/analytics/visit`) using a one-way salted hash (`VISITOR_HASH_SALT` optional; falls back to `AUTH_SECRET`) — no raw IPs or user-agents are stored, and nothing is shown on public pages. Non-production hosts, crawlers, signed-in admins, and any browser that has visited `/admin` (1-year `httpOnly` cookie + `localStorage` flag, plus `?no_track=1` for Incognito) are automatically excluded.
 
 ## AI features (Gemini Developer API — free tier)
 
