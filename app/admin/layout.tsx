@@ -5,7 +5,10 @@ import { AdminHeader } from "@/components/admin/AdminHeader";
 import { getAdminSession } from "@/lib/auth/session";
 
 export const metadata: Metadata = {
-  title: "Feedback admin",
+  title: {
+    default: "Admin",
+    template: "%s · Admin",
+  },
   robots: {
     index: false,
     follow: false,
