@@ -1,4 +1,8 @@
-import type { MasterResumeDocument, MasterResumeVariant } from "./types";
+import type {
+  MasterResumeDocument,
+  MasterResumeVariant,
+  ResumeProjectEntry,
+} from "./types";
 
 const BASE_HEADER: MasterResumeDocument["header"] = {
   name: "Ravi Dubey",
@@ -437,4 +441,132 @@ export function getMasterResume(
   variant: MasterResumeVariant,
 ): MasterResumeDocument {
   return MASTER_RESUMES[variant];
+}
+
+const ARCHIVE_PROJECT_BANK: ResumeProjectEntry[] = [
+  {
+    id: "inkyst",
+    name: "Inkyst",
+    subtitle: "Independent Contribution",
+    links: [],
+    bullets: [
+      {
+        id: "arch-proj-inkyst-1",
+        text: "Contributed responsive React and TypeScript web pages from Figma designs using Ant Design, SCSS, React Router, and Tailwind CSS.",
+        factIds: ["project:inkyst"],
+      },
+    ],
+    techStack: "React, TypeScript, Ant Design, SCSS, React Router, Tailwind CSS",
+  },
+  {
+    id: "jobdekho",
+    name: "JobDekho",
+    subtitle: "Personal Project",
+    links: [
+      { label: "GitHub", href: "https://github.com/rd273001/JobDekho" },
+    ],
+    bullets: [
+      {
+        id: "arch-proj-jobdekho-1",
+        text: "Built cross-platform Expo React Native job discovery app with keyword/category filtering, React Navigation stack/tabs, and Axios API integration.",
+        factIds: ["project:jobdekho"],
+      },
+    ],
+    techStack: "React Native, Expo, JavaScript, React Navigation, Axios",
+  },
+  {
+    id: "quizapp",
+    name: "QuizApp",
+    subtitle: "Personal Project",
+    links: [
+      { label: "Live", href: "https://quizapp4.netlify.app" },
+      { label: "GitHub", href: "https://github.com/rd273001/QuizApp" },
+    ],
+    bullets: [
+      {
+        id: "arch-proj-quizapp-1",
+        text: "Built MERN online quiz platform with authentication, category-based MCQs, automated scoring, TanStack Query, React Hook Form, and Zod validation.",
+        factIds: ["project:quizapp"],
+      },
+    ],
+    techStack: "React, Node.js, Express.js, MongoDB, TanStack Query, Tailwind CSS",
+  },
+  {
+    id: "cnapp-dashboard",
+    name: "CNAPP Security Dashboard",
+    subtitle: "Personal Project",
+    links: [
+      { label: "Live", href: "https://cnapp-dashboard1.netlify.app/" },
+      { label: "GitHub", href: "https://github.com/rd273001/CNAPP-Dashboard" },
+    ],
+    bullets: [
+      {
+        id: "arch-proj-cnapp-1",
+        text: "Built dynamic cloud-native security dashboard with Redux Toolkit widget state, instant keyword filtering, and Chart.js visualizations.",
+        factIds: ["project:cnapp-dashboard"],
+      },
+    ],
+    techStack: "React, Redux Toolkit, Tailwind CSS, Chart.js, Vite",
+  },
+];
+
+export function getResumeProjectBank(
+  variant: MasterResumeVariant,
+): ResumeProjectEntry[] {
+  const primary = MASTER_RESUMES[variant].projects;
+  const secondary = MASTER_RESUMES[variant === "mobile" ? "web" : "mobile"].projects;
+  const seen = new Set<string>();
+  const bank: ResumeProjectEntry[] = [];
+
+  for (const proj of [...primary, ...secondary, ...ARCHIVE_PROJECT_BANK]) {
+    if (seen.has(proj.id)) {
+      continue;
+    }
+    seen.add(proj.id);
+    bank.push(proj);
+  }
+
+  return bank;
+}
+
+function countDocumentChars(doc: MasterResumeDocument): number {
+  const expChars = doc.experience.reduce(
+    (sum, exp) =>
+      sum + exp.bullets.reduce((bSum, b) => bSum + b.text.length, 0),
+    0,
+  );
+  const projChars = doc.projects.reduce(
+    (sum, proj) =>
+      sum + proj.bullets.reduce((bSum, b) => bSum + b.text.length, 0),
+    0,
+  );
+  const skillChars = doc.skills.reduce((sum, s) => sum + s.value.length, 0);
+  return doc.summary.length + expChars + projChars + skillChars;
+}
+
+export function estimateResumeBudget(
+  assembled: MasterResumeDocument,
+  baseline: MasterResumeDocument,
+): {
+  projectCount: number;
+  maxProjects: number;
+  totalChars: number;
+  baselineChars: number;
+  overBudget: boolean;
+} {
+  const projectCount = assembled.projects.length;
+  const maxProjects = baseline.projects.length;
+  const totalChars = countDocumentChars(assembled);
+  const baselineChars = countDocumentChars(baseline);
+  // Allow up to ~8% text variance before flagging 1-page overflow risk.
+  const overBudget =
+    projectCount > maxProjects || totalChars > Math.round(baselineChars * 1.08);
+
+  return {
+    projectCount,
+    maxProjects,
+    totalChars,
+    baselineChars,
+    overBudget,
+  };
 }

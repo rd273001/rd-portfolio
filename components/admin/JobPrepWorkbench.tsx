@@ -20,6 +20,10 @@ import { CustomSelect } from "@/components/forms/CustomSelect";
 import type { ResolvedEvidence } from "@/lib/ai/context/portfolioFacts";
 import type { ConfirmedPersonalProfile } from "@/lib/ai/context/privateCareerContext";
 import { serializeResumeToLatex } from "@/lib/ai/resume/latexSerializer";
+import {
+  estimateResumeBudget,
+  getResumeProjectBank,
+} from "@/lib/ai/resume/masterResumes";
 import type {
   MasterResumeDocument,
   MasterResumeVariant,
@@ -474,11 +478,15 @@ export function JobPrepWorkbench({
         }
         setBulletDecisions(initialDecisions);
         if (tailor.recommendedProjectIds.length > 0) {
-          setSelectedProjectIds(
-            tailor.recommendedProjectIds.filter((id) =>
-              masterResumes[masterVariant].projects.some((p) => p.id === id),
-            ),
-          );
+          const projectBank = getResumeProjectBank(masterVariant);
+          const validIds = new Set(projectBank.map((p) => p.id));
+          const maxProjects = masterResumes[masterVariant].projects.length;
+          const nextIds = tailor.recommendedProjectIds
+            .filter((id) => validIds.has(id))
+            .slice(0, maxProjects);
+          if (nextIds.length > 0) {
+            setSelectedProjectIds(nextIds);
+          }
         }
       }
 
@@ -543,12 +551,15 @@ export function JobPrepWorkbench({
       })),
     }));
 
-    const projectMap = new Map(baseMaster.projects.map((p) => [p.id, p]));
+    const projectBank = getResumeProjectBank(masterVariant);
+    const projectMap = new Map(projectBank.map((p) => [p.id, p]));
+    const maxProjects = baseMaster.projects.length;
     const orderedProjects =
       selectedProjectIds.length > 0
         ? selectedProjectIds
           .map((id) => projectMap.get(id))
           .filter((p): p is NonNullable<typeof p> => Boolean(p))
+          .slice(0, maxProjects)
         : baseMaster.projects;
 
     const projects = orderedProjects.map((proj) => ({
@@ -583,6 +594,7 @@ export function JobPrepWorkbench({
     };
   }, [
     baseMaster,
+    masterVariant,
     summaryDecision,
     customSummary,
     resumeTailorResult,
@@ -590,6 +602,39 @@ export function JobPrepWorkbench({
     selectedProjectIds,
     useTailoredSkills,
   ]);
+
+  const projectBank = useMemo(
+    () => getResumeProjectBank(masterVariant),
+    [masterVariant],
+  );
+
+  const resumeBudget = useMemo(
+    () => estimateResumeBudget(assembledResume, baseMaster),
+    [assembledResume, baseMaster],
+  );
+
+  function toggleProjectInResume(projectId: string) {
+    const maxProjects = baseMaster.projects.length;
+    const current =
+      selectedProjectIds.length > 0
+        ? selectedProjectIds
+        : baseMaster.projects.map((p) => p.id);
+
+    if (current.includes(projectId)) {
+      if (current.length <= 1) {
+        return;
+      }
+      setSelectedProjectIds(current.filter((id) => id !== projectId));
+      return;
+    }
+
+    if (current.length >= maxProjects) {
+      setSelectedProjectIds([...current.slice(0, maxProjects - 1), projectId]);
+      return;
+    }
+
+    setSelectedProjectIds([...current, projectId]);
+  }
 
   const assembledLatex = useMemo(
     () => serializeResumeToLatex(assembledResume),
@@ -935,12 +980,12 @@ export function JobPrepWorkbench({
                 />
               </label>
               <label className="block text-xs text-muted">
-                Genuine Context Notes (referral name, specific interest, focus)
+                Tailoring Instructions &amp; Context (project swaps, focus, referral)
                 <textarea
                   rows={2}
                   value={userNotes}
                   onChange={(e) => setUserNotes(e.target.value)}
-                  placeholder="Optional: e.g. Referred by a teammate on the mobile platform team..."
+                  placeholder="Optional: e.g. Swap RentPeCar in for Certificate Generator; emphasize Next.js + Supabase..."
                   className={inputClass}
                 />
               </label>
@@ -1428,6 +1473,54 @@ export function JobPrepWorkbench({
                 revisions and diff controls.
               </div>
             )}
+
+            {/* Project Swap & 1-Page Guardrail */}
+            <div className="space-y-3 rounded-2xl border border-border bg-surface p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p className="text-xs font-medium text-foreground">
+                    Projects included ({resumeBudget.projectCount} /{" "}
+                    {resumeBudget.maxProjects} max for 1 page)
+                  </p>
+                  <p className="text-[11px] text-muted">
+                    Select any verified portfolio project; selecting a new one
+                    when full replaces the last slot to preserve 1 page.
+                  </p>
+                </div>
+                <span
+                  className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium tabular-nums ${
+                    resumeBudget.overBudget
+                      ? "bg-amber-500/15 text-amber-700 dark:text-amber-300"
+                      : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                  }`}
+                >
+                  {resumeBudget.overBudget
+                    ? `Long (${resumeBudget.totalChars} vs ${resumeBudget.baselineChars} chars)`
+                    : `Within 1-page budget (${resumeBudget.totalChars} / ${resumeBudget.baselineChars} chars)`}
+                </span>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {projectBank.map((proj) => {
+                  const active = assembledResume.projects.some(
+                    (p) => p.id === proj.id,
+                  );
+                  return (
+                    <button
+                      key={proj.id}
+                      type="button"
+                      onClick={() => toggleProjectInResume(proj.id)}
+                      className={`cursor-pointer rounded-full border px-2.5 py-1 text-[11px] font-medium transition ${
+                        active
+                          ? "border-foreground bg-foreground text-background"
+                          : "border-border bg-background text-muted hover:border-foreground/30 hover:text-foreground"
+                      }`}
+                    >
+                      {active ? `✓ ${proj.name}` : proj.name}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
 
             {/* Export Controls */}
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-surface px-4 py-3">

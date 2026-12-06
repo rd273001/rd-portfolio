@@ -18,7 +18,9 @@ function buildJobContextBlock(req: WorkbenchRequest, fetchedUrlText?: string) {
     req.applicationQuestions
       ? `APPLICATION QUESTIONS (PRESERVE EXACT ORDER & CHARACTER LIMITS):\n${req.applicationQuestions}`
       : null,
-    req.userNotes ? `USER NOTES / CONTEXT:\n${req.userNotes}` : null,
+    req.userNotes
+      ? `TAILORING INSTRUCTIONS & USER CONTEXT (follow project swap/emphasis requests strictly within verified facts):\n${req.userNotes}`
+      : null,
     req.images.length > 0
       ? `ATTACHED SCREENSHOTS: ${req.images.length} image(s) included — extract text, questions, requirements, and character limits accurately.`
       : null,
@@ -49,10 +51,14 @@ const TASK_INSTRUCTIONS: Record<WorkbenchTask, string> = {
 
   resume_tailor: [
     "TASK: Produce a truthful, traceable resume tailoring plan for the selected master resume.",
+    "CRITICAL 1-PAGE RULE: The Overleaf LaTeX resume and ATS PDF MUST fit on 1 single page:",
+    "  - Keep `tailoredSummary` concise (~280-340 chars, 2-3 lines).",
+    "  - Keep each `proposed` bullet within ~+-10% of the `original` bullet's character length (never inflate bullet count or write multi-sentence essays).",
+    "  - Keep `recommendedProjectIds` to AT MOST the same number of projects as the selected master resume (3 projects max) — if the user asks to include another portfolio project (e.g. 'rent-pe-car', 'portfolio', 'inkyst', 'quizapp', 'jobdekho', 'cnapp-dashboard'), SWAP it in place of a less relevant project rather than adding a 4th project.",
     "1. Propose a concise tailored 'tailoredSummary' grounded strictly in verified experience.",
     "2. For each suggested bullet revision ('bulletChanges'), use the EXACT 'targetId' from the selected master resume (e.g. 'dfc-1', 'dfc-2', 'proj-dfc-1', 'web-dfc-1'), copy the exact 'original' text, propose an improved 'proposed' version aligned to the JD, explain 'reason', and list supporting 'factIds'.",
-    "3. Select and order 'recommendedProjectIds' truthfully.",
-    "4. Propose 'skillsEmphasis' using ONLY verified skills/working knowledge.",
+    "3. Select and order 'recommendedProjectIds' truthfully from Ravi's verified project IDs.",
+    "4. Propose 'skillsEmphasis' using ONLY verified skills/working knowledge (keep each line roughly the same length).",
     "5. List any JD keywords in 'unsupportedJdKeywords' that MUST NOT be added because Ravi's verified data does not establish them.",
   ].join("\n"),
 
