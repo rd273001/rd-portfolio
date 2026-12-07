@@ -227,8 +227,8 @@ Full numbered brief (sections 1–36): `docs/product-polish-pass.md` (also refer
 | D | Contact form + feedback collection (Resend; no DB) | `feat/contact-and-feedback` | merged |
 | E | Admin feedback dashboard + dynamic testimonials | `feat/admin-feedback` | merged |
 | F | All projects / archive + achievement integration | `feat/work-archive` | merged |
-| G | Purposeful animation polish + evidence-driven interactions | `feat/evidence-interactions` | this PR |
-| H | Final responsive / a11y / performance QA | `chore/final-qa` | planned |
+| G | Purposeful animation polish + evidence-driven interactions | `feat/evidence-interactions` | merged |
+| H | Final responsive / a11y / performance QA | `chore/final-qa` | this PR |
 
 **PR C notes:** AptiBooster pin story, Certificate Generator static how-it-works (`story.narrative` only; empty `chapters`), and case-study reading aids are done. Arc: timed test → telemetry → API-backed analysis/report UX (no Gemini / backend AI ownership claims), then constrained-device Home lab figures and selective TanStack Query persistence from `content/metrics.ts` / achievements, then the verified release-size metric. Do not treat the Home lab as the cause of the 23.7 MB → 20.4 MB release change. Certificate Generator is personal/learning, not a flagship pin—no heavy TOC. Verified 400+ pending / 466+ issued stay in `content/metrics.ts` on the standard metrics section. Reading aids: prev/next between case studies at the end of Scope (tight bottom padding). Do not add a sticky chapter TOC or “Chapters” chrome in the pin story—scroll and the progress bar carry the beats. The site header stays sticky on case studies with the same homepage nav; `/#` links use hash scroll (`HashScroll` + `SiteHeader`) so sections land correctly from `/work/*`.
 
@@ -238,7 +238,7 @@ Full numbered brief (sections 1–36): `docs/product-polish-pass.md` (also refer
 
 **Source of truth:** `content/*`, `portfolio-agent.mdc`, and this file—not old chat prompts. Verified DFC/AptiBooster figures may differ from an early polish brief; never invent metrics.
 
-**Also planned (not A–H):** Android showcase asset perf — branch `perf/android-showcase-assets` (see below). DFC metric-only refreshes can be a small commit inside a content PR or a short `chore/content-metrics` PR if scoped to `content/metrics.ts` only.
+**Also shipped (beyond A–H):** Android showcase asset & runtime perf (`perf/android-showcase-assets`), Gemini AI public Portfolio Assistant + chapter-scoped Q&A, private `/admin/job-prep` workbench, and private `/admin/analytics` visitor tracking. DFC metric-only refreshes can be a small commit inside a content PR or a short `chore/content-metrics` PR if scoped to `content/metrics.ts` only.
 
 ### When the user says "merged"
 
@@ -290,7 +290,11 @@ For `.ts`, `.tsx`, `.js`, `.jsx`, and `.css`: use normal endings — one newline
 - [x] PR D contact form + private feedback (`feat/contact-and-feedback`)
 - [x] PR E admin feedback dashboard + dynamic testimonials (plus admin edit & testimonials polish)
 - [x] PR F all projects / archive + achievement integration (`feat/work-archive`)
-- [ ] PR G purposeful animation polish + evidence-driven interactions (`feat/evidence-interactions`)
+- [x] PR G purposeful animation polish + evidence-driven interactions (`feat/evidence-interactions`)
+- [x] AI Portfolio Assistant + chapter-scoped Q&A + free-tier fallback + Supabase rate limits
+- [x] Private Admin Job-Prep Workbench (`/admin/job-prep`) with archive project swap & 1-page budget
+- [x] Private Visitor Analytics (`/admin/analytics`) with salted hashes & 4-layer owner exclusion
+- [x] Android showcase asset & runtime perf (`perf/android-showcase-assets`)
 - [ ] PR H final responsive / a11y / performance QA (`chore/final-qa`)
 
 PR 6 ships Metadata/Open Graph (canonical `https://ravidubey.in`), robots,
@@ -327,7 +331,7 @@ WebGL fallbacks still in place).
 Do not re-ask Ravi for these. Keep them unless he changes them.
 
 - No G logo on the back. Keep silhouette, camera bar, and marks original enough for possible commercial use / licensing. Camera bar must read as a generic premium Android slab, not a retail OEM clone.
-- Back **RD** mark (later): original lettering, not a G-style OEM mark. Same *role* as a small centered back brand, different design. No OEM brand colors, no G geometry.
+- Back **RD** mark (`BackLogoRD`): original lettering shipped on the rear glass, not a G-style OEM mark. No OEM brand colors, no G geometry.
 - Back glass: charcoal `#1e1e1e`, even satin sheen. Not void black, not light/blue grey, not HDRI blobs/circles/zig-zags.
 - Back metal rim: same side-frame metal wrapping over the rear curve. Visible as a thin reflecting lip (not a second color, not a thick bezel). Glass sits on the back cap so that wrap is not covered.
 - Corner radii are concentric CSS-style: inner = outer − inset. Frame → glass → screen, and frame → back glass. Never pick an inner radius independently.
@@ -344,11 +348,9 @@ Do not re-ask Ravi for these. Keep them unless he changes them.
 - **USB-C** charging port: more realistic cavity, contacts, and edge detail.
 - **Speakers and mics**: tighter grille / hole detailing (bottom speakers + top mic).
 - **Camera lens holes and layout**: refine wells, rings, and spacing on the island.
-- Original **RD** back logo: custom mark, not an OEM G copy, so the model stays usable commercially without trademark conflict with other phone brands.
-- **Hanging lamp** above the phone: a lamp on a rope/cord, throwing a limelight onto the device. Keep it purposeful, lazy-loaded, and off when reduced-motion / no-WebGL.
-- Other small chassis fixes as they come up. Do not start these in the current polish pass unless Ravi asks.
+- Other small chassis/notch/port/grille refinements as they come up (do not start these unless Ravi asks). Note: `BackLogoRD` and `LimelightLamp` are already shipped.
 
-### Android showcase — performance optimization PR (planned)
+### Android showcase — performance optimization PR (shipped)
 
 Dedicated PR only. **Goal:** reduce first-visit jank and main-thread cost while keeping the showcase **visually the same** at desktop Work size (no softer metal, no mushy screenshots, no visible LOD). Do not trade quality for bytes without a side-by-side check at 1280px+ on the Work panel.
 

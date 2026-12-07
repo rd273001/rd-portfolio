@@ -87,8 +87,8 @@ Edit verified facts in `content/*.ts`. Search `TODO_` for any remaining explicit
 * [x] **PR D: Contact & Feedback** — Resend email routing for inquiries and feedback
 * [x] **PR E: Admin Dashboard** — Auth.js Google sign-in, Supabase feedback storage, dynamic testimonials, inline edits, and infinite marquee
 * [x] **PR F: Work Archive** — all projects archive, category filters, global search, and achievement integration
-* [ ] **PR G: Evidence Interactions** — purposeful animation polish and evidence interactions (active)
-* [ ] **PR H: Final QA** — final responsive, accessibility, and performance QA (planned)
+* [x] **PR G: Evidence Interactions** — purposeful animation polish and evidence interactions
+* [ ] **PR H: Final QA** — final responsive, accessibility, and performance QA (next)
 
 ## Contact form (Resend)
 
@@ -126,8 +126,8 @@ Both AI surfaces use `@google/genai` against the Gemini Interactions API (`v1bet
 
 Surfaces included:
 
-- **Public Portfolio Assistant (`POST /api/assistant`):** Route-aware Q&A drawer across public pages, grounded strictly in verified public facts from `lib/ai/context/portfolioFacts.ts` with server-resolved evidence links, per-IP rate limiting, in-flight request cancellation, and inline turn retry.
-- **Admin Job-Prep Workbench (`/admin/job-prep`, `POST /api/admin/job-prep`):** Protected by the same Auth.js Google email allowlist (`requireAdmin()`). Supports pasted job descriptions, server-side job URL extraction, multimodal JD/form screenshots, ATS alignment scoring, application question drafting, and grounded LaTeX resume tailoring across master resume variants.
+- **Public Portfolio Assistant (`POST /api/assistant`):** Route-aware and chapter-scoped (`"Ask about this chapter"`) Q&A drawer across public pages, grounded strictly in verified public facts from `lib/ai/context/portfolioFacts.ts` and `lib/ai/context/chapterContext.ts` with server-resolved evidence links, cross-instance Supabase rate limiting (`12 / 10 min` per IP, `400 / 24 h` daily cap), in-flight request cancellation, and inline turn retry.
+- **Admin Job-Prep Workbench (`/admin/job-prep`, `POST /api/admin/job-prep`):** Protected by the same Auth.js Google email allowlist (`requireAdmin()`). Supports pasted job descriptions, server-side job URL extraction, multimodal JD/form screenshots, ATS alignment scoring, application question drafting, and grounded 1-page LaTeX/ATS resume tailoring with archive project swapping.
 
 Full agent workflow, model usage, and copy-paste prompts: **`AGENTS.md`**.
 

@@ -26,8 +26,8 @@ Read only the implementation files needed for the current PR. Do not reload the 
 | D | Contact + feedback forms, Resend, **no DB** | merged |
 | E | **Admin feedback dashboard**, OAuth allowlist, DB, publish testimonials | merged |
 | F | Work archive + achievements (`feat/work-archive`) | merged |
-| G | Animation / evidence interactions (`feat/evidence-interactions`) | this PR |
-| H | Final responsive, a11y, performance QA (`chore/final-qa`) | planned |
+| G | Animation / evidence interactions (`feat/evidence-interactions`) | merged |
+| H | Final responsive, a11y, performance QA (`chore/final-qa`) | this PR |
 
 ## Constraints (always)
 
