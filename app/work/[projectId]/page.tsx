@@ -111,7 +111,7 @@ export default async function ProjectCaseStudyPage({
             href="/#work"
             className="group inline-flex items-center gap-2 rounded-md text-sm font-medium text-muted underline decoration-border underline-offset-4 transition-colors hover:text-foreground active:text-foreground focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-4 focus-visible:ring-offset-background"
           >
-            <ArrowLeftIcon className="size-4 shrink-0 transition-transform duration-150 ease-out [@media(hover:hover)]:group-hover:-translate-x-1 group-active:!-translate-x-2 group-active:duration-100 motion-reduce:transform-none" />
+            <ArrowLeftIcon className="size-4 shrink-0 transition-[translate] duration-200 ease-out [@media(hover:hover)]:group-hover:-translate-x-1 group-active:!-translate-x-2 group-active:duration-100 motion-reduce:transform-none motion-reduce:transition-none" />
             <span>Back to Selected Work</span>
           </Link>
 

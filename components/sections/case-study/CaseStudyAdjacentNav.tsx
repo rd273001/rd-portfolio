@@ -48,7 +48,7 @@ function ArrowRightIcon({ className }: { className?: string }) {
 }
 
 const arrowBaseClassName =
-  "relative -top-[1px] inline-block align-middle text-muted transition-[transform,color] duration-200 ease-out motion-reduce:transform-none motion-reduce:transition-none";
+  "relative -top-[1px] inline-block align-middle text-muted transition-[translate,color] duration-200 ease-out motion-reduce:transform-none motion-reduce:transition-none";
 
 /*
  * Hover and :active both apply while the mouse is down. Equal specificity means

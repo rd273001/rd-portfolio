@@ -19,6 +19,7 @@ type ChapterScope = {
   chapterTitle: string;
   chapterEyebrow: string;
   suggestedQuestions: string[];
+  pathname: string;
 };
 
 type MessageItem =
@@ -211,6 +212,8 @@ export function PortfolioAssistant() {
   const [messages, setMessages] = useState<MessageItem[]>([]);
   const [chapterScope, setChapterScope] = useState<ChapterScope | null>(null);
 
+  const activeChapterScope =
+    chapterScope && chapterScope.pathname === pathname ? chapterScope : null;
   const suggestions = getAssistantSuggestions(pathname);
 
   const openDrawer = useCallback(() => {
@@ -305,6 +308,7 @@ export function PortfolioAssistant() {
           suggestedQuestions: Array.isArray(detail.suggestedQuestions)
             ? detail.suggestedQuestions
             : [],
+          pathname,
         });
       } else {
         setChapterScope(null);
@@ -316,7 +320,7 @@ export function PortfolioAssistant() {
     return () => {
       window.removeEventListener(ASSISTANT_OPEN_EVENT, onExternalOpen);
     };
-  }, [openDrawer]);
+  }, [openDrawer, pathname]);
 
   useEffect(() => {
     if (open && messages.length > 0) {
@@ -361,7 +365,9 @@ export function PortfolioAssistant() {
         body: JSON.stringify({
           question,
           pathname,
-          ...(chapterScope ? { chapterId: chapterScope.chapterId } : {}),
+          ...(activeChapterScope
+            ? { chapterId: activeChapterScope.chapterId }
+            : {}),
           history: historyPayload,
         }),
       });
@@ -523,7 +529,10 @@ export function PortfolioAssistant() {
         <button
           ref={triggerRef}
           type="button"
-          onClick={openDrawer}
+          onClick={() => {
+            setChapterScope(null);
+            openDrawer();
+          }}
           aria-haspopup="dialog"
           aria-expanded={false}
           className="fixed right-4 bottom-4 z-40 inline-flex h-10 cursor-pointer touch-manipulation items-center gap-2 rounded-full border border-white/15 bg-foreground px-3.5 text-xs font-medium text-background shadow-[0_12px_32px_rgba(17,17,17,0.24)] ring-1 ring-black/15 transition duration-150 ease-out [@media(hover:hover)]:hover:border-white/30 [@media(hover:hover)]:hover:opacity-95 active:scale-95 active:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground motion-reduce:transition-none motion-reduce:active:scale-100 sm:right-6 sm:bottom-6 sm:h-11 sm:px-4 sm:text-sm"
@@ -608,14 +617,14 @@ export function PortfolioAssistant() {
             </header>
 
             <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
-              {chapterScope ? (
-                <div className="flex items-center justify-between gap-3 rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 py-2.5">
+              {activeChapterScope ? (
+                <div className="flex items-center justify-between gap-3 border-l-2 border-neutral-300 py-0.5 pl-2">
                   <div className="min-w-0">
-                    <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-neutral-500">
-                      {chapterScope.chapterEyebrow}
+                    <p className="truncate font-mono text-[10px] uppercase tracking-[0.12em] text-neutral-500">
+                      {activeChapterScope.chapterEyebrow}
                     </p>
-                    <p className="mt-0.5 text-xs font-medium leading-4 text-neutral-900">
-                      {chapterScope.chapterTitle}
+                    <p className="mt-0.5 truncate text-xs font-medium leading-4 text-neutral-900">
+                      {activeChapterScope.chapterTitle}
                     </p>
                   </div>
                   <button
@@ -638,13 +647,14 @@ export function PortfolioAssistant() {
                   </p>
                   <div>
                     <p className="mb-2 font-mono text-[11px] uppercase tracking-[0.14em] text-neutral-500">
-                      {chapterScope
+                      {activeChapterScope
                         ? "Suggested for this chapter"
                         : "Suggested for this page"}
                     </p>
                     <div className="flex flex-col gap-2">
-                      {(chapterScope && chapterScope.suggestedQuestions.length > 0
-                        ? chapterScope.suggestedQuestions
+                      {(activeChapterScope &&
+                      activeChapterScope.suggestedQuestions.length > 0
+                        ? activeChapterScope.suggestedQuestions
                         : suggestions.questions
                       ).map((question) => (
                         <button
@@ -652,9 +662,10 @@ export function PortfolioAssistant() {
                           type="button"
                           disabled={loading}
                           onClick={() => selectPrompt(question)}
-                          className="w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 py-2.5 text-left text-xs font-medium leading-5 text-neutral-800 transition hover:border-[#a3a3a3] hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950 disabled:opacity-50"
+                          className="group flex w-full cursor-pointer touch-manipulation items-center justify-between gap-2.5 rounded-xl border border-neutral-200 bg-white px-3.5 py-2.5 text-left text-xs font-medium leading-5 text-neutral-800 shadow-2xs will-change-[scale] transition-[scale,border-color,background-color] duration-150 ease-out [@media(hover:hover)]:hover:border-[#a3a3a3] [@media(hover:hover)]:hover:bg-neutral-50/70 active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-950 disabled:opacity-50 motion-reduce:transition-none motion-reduce:active:scale-100"
                         >
-                          {question}
+                          <span>{question}</span>
+                          <SendIcon className="h-3.5 w-3.5 shrink-0 text-neutral-400 transition-[translate,color] duration-150 ease-out [@media(hover:hover)]:group-hover:translate-x-0.5 [@media(hover:hover)]:group-hover:text-neutral-700 motion-reduce:transition-none" />
                         </button>
                       ))}
                     </div>
