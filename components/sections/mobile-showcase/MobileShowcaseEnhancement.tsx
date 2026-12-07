@@ -122,11 +122,21 @@ class SceneErrorBoundary extends Component<
   }
 }
 
+let cachedWebGLSupport: boolean | null = null;
+
 function detectWebGLSupport() {
+  if (cachedWebGLSupport !== null) {
+    return cachedWebGLSupport;
+  }
+
   try {
     const canvas = document.createElement("canvas");
-    return Boolean(canvas.getContext("webgl2") ?? canvas.getContext("webgl"));
+    const gl = canvas.getContext("webgl2") ?? canvas.getContext("webgl");
+    cachedWebGLSupport = Boolean(gl);
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
+    return cachedWebGLSupport;
   } catch {
+    cachedWebGLSupport = false;
     return false;
   }
 }
@@ -163,14 +173,14 @@ function useBackgroundSceneAssets(
     const glb = document.createElement("link");
     glb.rel = "prefetch";
     glb.as = "fetch";
-    glb.href = "/models/android-phone.glb?v=rear-camera-island-v15";
+    glb.href = "/models/android-phone.glb?v=perf-v16";
     glb.crossOrigin = "anonymous";
     document.head.appendChild(glb);
 
     const hdri = document.createElement("link");
     hdri.rel = "prefetch";
     hdri.as = "fetch";
-    hdri.href = "/hdri/studio_small_08_1k.hdr";
+    hdri.href = "/hdri/studio_small_08_512.hdr";
     hdri.crossOrigin = "anonymous";
     document.head.appendChild(hdri);
 
@@ -312,6 +322,7 @@ export function MobileShowcaseEnhancement({
     screenIndex: 0,
   });
   const [isNearViewport, setIsNearViewport] = useState(false);
+  const [isInViewport, setIsInViewport] = useState(false);
   const [sceneFailed, setSceneFailed] = useState(false);
   const [sceneReady, setSceneReady] = useState(false);
   const [capabilities, setCapabilities] = useState<SceneCapabilities>({
@@ -332,7 +343,7 @@ export function MobileShowcaseEnhancement({
       return;
     }
 
-    const observer = new IntersectionObserver(
+    const nearObserver = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) {
           return;
@@ -343,8 +354,19 @@ export function MobileShowcaseEnhancement({
       { rootMargin: "480px 0px" },
     );
 
-    observer.observe(root);
-    return () => observer.disconnect();
+    const visibleObserver = new IntersectionObserver(
+      ([entry]) => {
+        setIsInViewport(entry.isIntersecting);
+      },
+      { rootMargin: "0px" },
+    );
+
+    nearObserver.observe(root);
+    visibleObserver.observe(root);
+    return () => {
+      nearObserver.disconnect();
+      visibleObserver.disconnect();
+    };
   }, []);
 
   useEffect(() => {
@@ -430,18 +452,6 @@ export function MobileShowcaseEnhancement({
     () => projects.flatMap((p) => p.screenshots),
     [projects],
   );
-
-  useEffect(() => {
-    if (!isNearViewport) {
-      return;
-    }
-
-    for (const s of allScreenshots) {
-      const img = new window.Image();
-      img.decoding = "async";
-      img.src = s;
-    }
-  }, [allScreenshots, isNearViewport]);
 
   const projectTabsRef = useRef<HTMLDivElement>(null);
   const projectBtnRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -841,10 +851,13 @@ export function MobileShowcaseEnhancement({
                       allScreenshots={allScreenshots}
                       enableDrag={capabilities.finePointer}
                       idleMotion={false}
+                      isVisible={isInViewport}
                       performanceProfile={
                         mobile3DEligible ? "mobile" : "desktop"
                       }
-                      playIntro={sceneReady && capabilities.finePointer}
+                      playIntro={
+                        sceneReady && isInViewport && capabilities.finePointer
+                      }
                       onContextLost={handleContextLost}
                       onReady={handleSceneReady}
                     />
