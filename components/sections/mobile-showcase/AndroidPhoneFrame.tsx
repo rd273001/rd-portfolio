@@ -129,16 +129,22 @@ export function AndroidPhoneFrame({
             />
 
             <div
-              className="relative box-border min-h-0 w-full flex-1 overflow-hidden"
+              className="relative isolate box-border min-h-0 w-full flex-1 overflow-hidden"
               style={{
                 backgroundColor: phoneFrontLayout.colors.display,
                 borderRadius: phoneFrontLayout.screen.borderRadius,
+                clipPath: `inset(0 round ${phoneFrontLayout.screen.borderRadius})`,
               }}
             >
               {screens && screens.length > 0 ? (
                 <>
                   {!isCurrentScreenLoaded ? (
-                    <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-black/60 backdrop-blur-[2px] transition-opacity duration-200">
+                    <div
+                      className="absolute inset-0 z-10 flex flex-col items-center justify-center overflow-hidden bg-[#0c0d0e] transition-opacity duration-200"
+                      style={{
+                        borderRadius: phoneFrontLayout.screen.borderRadius,
+                      }}
+                    >
                       <div className="size-6 animate-spin rounded-full border-2 border-white/20 border-t-white/80" />
                       <span className="mt-2 font-mono text-[10px] tracking-wider uppercase text-white/60">
                         Loading
@@ -147,6 +153,7 @@ export function AndroidPhoneFrame({
                   ) : null}
                   {screens.map((src, index) => {
                     const isActive = index === activeScreenIndex;
+                    const isLoaded = Boolean(loadedScreens[src]);
                     return (
                       <Image
                         key={src}
@@ -157,7 +164,7 @@ export function AndroidPhoneFrame({
                         quality={95}
                         className={cn(
                           "object-fill transition-opacity duration-200 ease-out",
-                          isActive
+                          isActive && isLoaded
                             ? "opacity-100 z-1"
                             : "opacity-0 pointer-events-none z-0",
                         )}
