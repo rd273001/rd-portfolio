@@ -199,29 +199,22 @@ export const MASTER_RESUMES: Record<
           "React Native, TanStack Query, MMKV, Razorpay SDK, Microsoft Clarity",
       },
       {
-        id: "certificate-generator",
-        name: "Certificate Generator",
+        id: "portfolio",
+        name: "Engineering Portfolio",
         subtitle: "Personal Project",
         links: [
-          { label: "Try Live", href: "https://certificate-generator1.netlify.app" },
-          {
-            label: "GitHub Repo",
-            href: "https://github.com/rd273001/Certificate_Generator",
-          },
+          { label: "Live", href: "https://ravidubey.in" },
+          { label: "GitHub", href: "https://github.com/rd273001/rd-portfolio" },
         ],
         bullets: [
           {
-            id: "proj-cert-1",
-            text: "Developed full-stack certificate management platform processing 400+ certificate requests and generating 466+ certificates; integrated RESTful CRUD workflows, Google Drive API cloud storage, and responsive Tailwind CSS dashboard.",
-            factIds: [
-              "project:certificate-generator",
-              "metric:certificate-generator-requests",
-              "metric:certificate-generator-issued",
-            ],
+            id: "proj-port-1",
+            text: "Engineered Next.js App Router portfolio with R3F/Three.js 3D showcase (cut GLB+HDR payload 73.8% from 10.37 MB to 2.71 MB), GSAP ScrollTrigger stories, Gemini AI assistant/workbench, Auth.js, and Supabase.",
+            factIds: ["project:portfolio", "metric:site-3d-payload"],
           },
         ],
         techStack:
-          "React.js, Node.js, Express.js, MongoDB, Google Drive API, Tailwind CSS",
+          "Next.js, React, TypeScript, Tailwind CSS, Three.js/R3F, GSAP, Gemini API, Auth.js, Supabase",
       },
     ],
     skills: [
@@ -352,8 +345,8 @@ export const MASTER_RESUMES: Record<
         bullets: [
           {
             id: "web-proj-port-1",
-            text: "Built full-stack Next.js App Router portfolio with TypeScript, Tailwind CSS, GSAP ScrollTrigger case studies, Three.js/R3F hardware showcase, fact-grounded Gemini AI assistant/workbench, Auth.js admin moderation, Supabase persistence, and Resend email.",
-            factIds: ["project:portfolio"],
+            text: "Built Next.js App Router portfolio with GSAP ScrollTrigger case studies, Three.js/R3F 3D showcase (cut GLB+HDR payload 73.8% from 10.37 MB to 2.71 MB), Gemini AI assistant/workbench, Auth.js, Supabase, and Resend.",
+            factIds: ["project:portfolio", "metric:site-3d-payload"],
           },
           {
             id: "web-proj-port-2",
