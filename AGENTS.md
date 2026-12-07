@@ -360,12 +360,12 @@ Measured 2026-09-26 from disk / GLB JSON. Fill After in the perf PR, then set `p
 
 | What | Before | After |
 | --- | --- | --- |
-| `public/models/android-phone.glb` | 9,363,152 bytes (8.93 MiB) | |
-| GLB topology | 120 meshes, 269,207 vertices, 135,275 triangles | |
-| `public/hdri/studio_small_08_1k.hdr` | 1,508,872 bytes (1.44 MiB) | |
-| 3D critical-path download (GLB + HDR) | 10,872,024 bytes (10.37 MiB) | |
+| `public/models/android-phone.glb` | 9,363,152 bytes (8.93 MiB) | 2,454,136 bytes (2.34 MiB, −73.8%) |
+| GLB topology | 120 meshes, 269,207 vertices, 135,275 triangles | 109 meshes, 61,283 indexed vertices (−77.2%), 45,839 triangles (−66.1%) |
+| `public/hdri/studio_small_08_512.hdr` (was `1k.hdr`) | 1,508,872 bytes (1.44 MiB) | 389,497 bytes (0.37 MiB / 380 KiB, −74.2%) |
+| 3D critical-path download (GLB + HDR) | 10,872,024 bytes (10.37 MiB) | 2,843,633 bytes (2.71 MiB, −73.8%) |
 
-Builder tessellation in `scripts/build-android-phone-glb.mjs` (Before): main extrude `curveSegments` **64**, `bevelSegments` **12**; screen `ShapeGeometry` segments **64**; camera-bar extrude `curveSegments` **28** / `bevelSegments` **8**.
+Builder tessellation in `scripts/build-android-phone-glb.mjs`: main extrude `curveSegments` **64→28**, `bevelSegments` **12→6**; screen/ring `ShapeGeometry` segments **64→28**; camera-bar extrude `curveSegments` **48→24** / `bevelSegments` **16→6**; side buttons `curveSegments` **28→14** / `bevelSegments` **8→4**; lens cylinders/polar optics halved (`64→32`) + `mergeVertices` indexing across all meshes.
 
 Screen map: `SCREEN_MAP_MAX_WIDTH` **720** in `MobileShowcaseScene.tsx`. 2D frame uses full WebP.
 

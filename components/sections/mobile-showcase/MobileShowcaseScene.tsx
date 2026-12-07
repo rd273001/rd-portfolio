@@ -39,7 +39,11 @@ import {
 } from "three";
 
 import { cn } from "@/lib/cn";
-import { yieldToMain, yieldUntilQuiet } from "./sceneScheduler";
+import {
+  runInBackground,
+  yieldToMain,
+  yieldUntilQuiet,
+} from "./sceneScheduler";
 
 setConsoleFunction((type, message, ...rest) => {
   const text = [message, ...rest].map(String).join(" ");
@@ -72,6 +76,7 @@ type MobileShowcaseSceneProps = {
   allScreenshots?: string[];
   enableDrag: boolean;
   idleMotion?: boolean;
+  isVisible?: boolean;
   performanceProfile?: ShowcasePerformanceProfile;
   playIntro: boolean;
   onContextLost: () => void;
@@ -84,8 +89,8 @@ const LimelightLamp = lazy(() =>
   })),
 );
 
-const MODEL_URL = "/models/android-phone.glb?v=rear-camera-island-v15";
-const HDR_URL = "/hdri/studio_small_08_1k.hdr";
+const MODEL_URL = "/models/android-phone.glb?v=perf-v16";
+const HDR_URL = "/hdri/studio_small_08_512.hdr";
 const restPose = { x: 0.12, y: -0.52 };
 const frontPose = { x: 0, y: 0 };
 const introLeft = { x: 0, y: 0.42 };
@@ -341,7 +346,7 @@ function getScreenshotSrc(screenshot: string) {
   }).props.src;
 }
 
-const SCREEN_MAP_MAX_WIDTH = 1080;
+const SCREEN_MAP_MAX_WIDTH = 720;
 
 async function createScreenMap(image: HTMLImageElement, maxAnisotropy: number) {
   const scale = Math.min(1, SCREEN_MAP_MAX_WIDTH / Math.max(image.naturalWidth, 1));
@@ -555,11 +560,13 @@ function getLoadingScreenTexture(): Texture {
 function ScreenTexture({
   screenshot,
   allScreenshots,
+  sceneReady,
   root,
   onTextureReady,
 }: {
   screenshot: string;
   allScreenshots?: string[];
+  sceneReady: boolean;
   root: Group;
   onTextureReady: () => void;
 }) {
@@ -570,32 +577,33 @@ function ScreenTexture({
   const gl = useThree((state) => state.gl);
   const maxAnisotropy = Math.min(16, gl.capabilities.getMaxAnisotropy());
 
-  // Background pre-warming of all showcase screen textures on idle
+  // Background pre-warming of remaining showcase screen textures only after 3D is revealed
   useEffect(() => {
-    if (!allScreenshots || allScreenshots.length === 0) {
+    if (!sceneReady || !allScreenshots || allScreenshots.length === 0) {
       return;
     }
 
     let cancelled = false;
-    void (async () => {
-      // Allow the active screen texture to load and render first
-      await yieldUntilQuiet();
+    runInBackground(() => {
       if (cancelled) return;
-
-      for (const item of allScreenshots) {
-        if (cancelled) break;
-        const itemSrc = getScreenshotSrc(item);
-        if (!screenMapCache.has(itemSrc)) {
-          await loadScreenTexture(itemSrc, maxAnisotropy);
-          await yieldToMain();
+      void (async () => {
+        for (const item of allScreenshots) {
+          if (cancelled) break;
+          const itemSrc = getScreenshotSrc(item);
+          if (!screenMapCache.has(itemSrc)) {
+            await yieldUntilQuiet();
+            if (cancelled) break;
+            await loadScreenTexture(itemSrc, maxAnisotropy);
+            await yieldToMain();
+          }
         }
-      }
-    })();
+      })();
+    });
 
     return () => {
       cancelled = true;
     };
-  }, [allScreenshots, maxAnisotropy]);
+  }, [allScreenshots, maxAnisotropy, sceneReady]);
 
   useEffect(() => {
     const requestId = requestIdRef.current + 1;
@@ -672,30 +680,7 @@ function ShowcaseWarmup({
   textureReady: boolean;
   onReady: () => void;
 }) {
-  const { gl, scene, camera } = useThree();
-  const [environmentEnabled, setEnvironmentEnabled] = useState(false);
-
-  useEffect(() => {
-    if (!textureReady) {
-      return;
-    }
-
-    let cancelled = false;
-
-    void (async () => {
-      await compileScene(gl, scene, camera);
-      await yieldUntilQuiet();
-      if (!cancelled) {
-        setEnvironmentEnabled(true);
-      }
-    })();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [camera, gl, scene, textureReady]);
-
-  if (!environmentEnabled) {
+  if (!textureReady) {
     return null;
   }
 
@@ -711,6 +696,8 @@ function ShowcaseWarmup({
         scale={7}
         blur={2.8}
         far={3.8}
+        frames={1}
+        resolution={256}
       />
       {/* Soft backdrop shadow cast behind the phone onto the studio wall from the overhead lamp */}
       <ContactShadows
@@ -720,6 +707,8 @@ function ShowcaseWarmup({
         scale={[3.6, 6.2]}
         blur={2.4}
         far={2.8}
+        frames={1}
+        resolution={256}
       />
       <CompileAfterEnvironment onReady={onReady} />
     </Suspense>
@@ -729,10 +718,12 @@ function ShowcaseWarmup({
 function GltfPhone({
   screenshot,
   allScreenshots,
+  sceneReady,
   onTextureReady,
 }: {
   screenshot: string;
   allScreenshots?: string[];
+  sceneReady: boolean;
   onTextureReady: () => void;
 }) {
   const { scene } = useGLTF(MODEL_URL);
@@ -749,6 +740,7 @@ function GltfPhone({
         <ScreenTexture
           screenshot={screenshot}
           allScreenshots={allScreenshots}
+          sceneReady={sceneReady}
           root={root}
           onTextureReady={onTextureReady}
         />
@@ -763,6 +755,7 @@ function ProductPhone({
   enableDrag,
   idleMotion = false,
   playIntro,
+  sceneReady,
   stageRef,
   onGrabbingChange,
   onTextureReady,
@@ -770,6 +763,7 @@ function ProductPhone({
   MobileShowcaseSceneProps,
   "screenshot" | "allScreenshots" | "enableDrag" | "idleMotion" | "playIntro"
 > & {
+  sceneReady: boolean;
   stageRef: RefObject<HTMLDivElement | null>;
   onGrabbingChange: (grabbing: boolean) => void;
   onTextureReady: () => void;
@@ -869,6 +863,7 @@ function ProductPhone({
       );
       drag.current.vx = yaw;
       drag.current.vy = pitch;
+      invalidate();
     };
 
     const onPointerUp = () => {
@@ -897,6 +892,7 @@ function ProductPhone({
       drag.current.vx = 0;
       drag.current.vy = 0;
       onGrabbingChange(true);
+      invalidate();
       window.addEventListener("pointermove", onPointerMove);
       window.addEventListener("pointerup", onPointerUp);
       window.addEventListener("pointercancel", onPointerUp);
@@ -913,7 +909,7 @@ function ProductPhone({
       window.removeEventListener("pointerup", onPointerUp);
       window.removeEventListener("pointercancel", onPointerUp);
     };
-  }, [enableDrag, onGrabbingChange, stageRef]);
+  }, [enableDrag, invalidate, onGrabbingChange, stageRef]);
 
   useFrame((_, delta) => {
     const group = groupRef.current;
@@ -1000,6 +996,7 @@ function ProductPhone({
           <GltfPhone
             screenshot={screenshot}
             allScreenshots={allScreenshots}
+            sceneReady={sceneReady}
             onTextureReady={handleTextureReady}
           />
         </Suspense>
@@ -1013,6 +1010,7 @@ export function MobileShowcaseScene({
   allScreenshots,
   enableDrag,
   idleMotion = false,
+  isVisible = true,
   performanceProfile = "desktop",
   playIntro,
   onContextLost,
@@ -1021,10 +1019,15 @@ export function MobileShowcaseScene({
   const stageRef = useRef<HTMLDivElement>(null);
   const [grabbing, setGrabbing] = useState(false);
   const [textureReady, setTextureReady] = useState(false);
+  const [sceneReady, setSceneReady] = useState(false);
   const isMobileProfile = performanceProfile === "mobile";
   const handleTextureReady = useCallback(() => {
     setTextureReady(true);
   }, []);
+  const handleWarmupReady = useCallback(() => {
+    setSceneReady(true);
+    onReady();
+  }, [onReady]);
 
   return (
     <div
@@ -1039,9 +1042,7 @@ export function MobileShowcaseScene({
       <Canvas
         className="h-full w-full"
         style={enableDrag ? undefined : { pointerEvents: "none" }}
-        frameloop={
-          playIntro || grabbing || idleMotion ? "always" : "demand"
-        }
+        frameloop={grabbing || (idleMotion && isVisible) ? "always" : "demand"}
         camera={{ position: [0.1, 0.04, 10.2], fov: 28.5 }}
         dpr={isMobileProfile || idleMotion ? 1 : [1, 1.5]}
         gl={{
@@ -1068,11 +1069,12 @@ export function MobileShowcaseScene({
           enableDrag={enableDrag}
           idleMotion={idleMotion}
           playIntro={playIntro}
+          sceneReady={sceneReady}
           stageRef={stageRef}
           onGrabbingChange={setGrabbing}
           onTextureReady={handleTextureReady}
         />
-        <ShowcaseWarmup textureReady={textureReady} onReady={onReady} />
+        <ShowcaseWarmup textureReady={textureReady} onReady={handleWarmupReady} />
       </Canvas>
     </div>
   );

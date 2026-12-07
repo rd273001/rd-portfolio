@@ -28,6 +28,7 @@ import {
   Vector3,
 } from "three";
 import { GLTFExporter } from "three/examples/jsm/exporters/GLTFExporter.js";
+import { mergeVertices } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
 class FileReaderPolyfill {
   result = null;
@@ -116,8 +117,8 @@ function extrude(
   radius,
   depth,
   bevel,
-  curveSegments = 64,
-  bevelSegments = 12,
+  curveSegments = 28,
+  bevelSegments = 6,
 ) {
   const geometry = new ExtrudeGeometry(roundedRectShape(width, height, radius), {
     depth,
@@ -139,7 +140,7 @@ function roundedScreen(width, height, radius, hole = null) {
     holePath.absarc(hole.x, hole.y, hole.radius, 0, Math.PI * 2, true);
     shape.holes.push(holePath);
   }
-  const geometry = new ShapeGeometry(shape, 64);
+  const geometry = new ShapeGeometry(shape, 28);
   const pos = geometry.attributes.position;
   const uvs = new Float32Array(pos.count * 2);
 
@@ -156,7 +157,7 @@ function roundedScreen(width, height, radius, hole = null) {
 function roundedRing(outer, inner) {
   const shape = roundedRectShape(outer.width, outer.height, outer.radius);
   shape.holes.push(roundedRectShape(inner.width, inner.height, inner.radius, true));
-  const geometry = new ShapeGeometry(shape, 64);
+  const geometry = new ShapeGeometry(shape, 28);
   geometry.computeVertexNormals();
   return geometry;
 }
@@ -657,7 +658,7 @@ function createOpticalLensDomeGeometry(radius, depthScale = 0.068, kind = "wide"
         ? [0.018, 0.02, 0.04]
         : [0.014, 0.024, 0.038];
 
-  return buildPolarOpticalMesh(radius, 36, 64, (t, cos, sin) => {
+  return buildPolarOpticalMesh(radius, 18, 32, (t, cos, sin) => {
     const stepOffset = t < pupilRadius ? 0.0006 * (1 - t / pupilRadius) : 0;
     const z = -Math.cos(t * Math.PI * 0.5) * radius * depthScale + stepOffset;
 
@@ -723,8 +724,8 @@ function createPeriscopeApertureGeometry(halfW, halfH, outerRadius) {
         -1 / 4.2,
       ),
     outerRadius,
-    16,
-    64,
+    10,
+    32,
     (t, cos, sin) => {
       const bevel = Math.exp(-Math.pow((t - 0.08) / 0.09, 2));
       const z = -bevel * 0.00075;
@@ -746,7 +747,7 @@ function createPeriscopeApertureGeometry(halfW, halfH, outerRadius) {
 
 function createSteppedBaffleGeometry(innerRadius, outerRadius, kind = "wide") {
   const phase = kind === "ultrawide" ? 0.35 : kind === "telephoto" ? 0.7 : 0;
-  return buildPolarSurfaceMesh(innerRadius, outerRadius, 28, 64, (t, cos, sin) => {
+  return buildPolarSurfaceMesh(innerRadius, outerRadius, 14, 32, (t, cos, sin) => {
     const ridgeMask = 0.5 + 0.5 * Math.cos(t * Math.PI * 4 + phase);
     const innerLip = Math.exp(-Math.pow((t - 0.07) / 0.07, 2));
     const z = -ridgeMask * 0.0008 - innerLip * 0.00095;
@@ -766,7 +767,7 @@ function createSteppedBaffleGeometry(innerRadius, outerRadius, kind = "wide") {
 }
 
 function createTopCoverGlassGeometry(radius) {
-  return buildPolarOpticalMesh(radius, 24, 64, (t, cos, sin) => {
+  return buildPolarOpticalMesh(radius, 12, 32, (t, cos, sin) => {
     // Smooth shallow spherical glass crown so real-time clearcoat and HDRI glide without painted stripes
     const z = -Math.cos(t * Math.PI * 0.5) * radius * 0.018;
     const d = t * (-cos * 0.6 + sin * 0.8);
@@ -832,7 +833,7 @@ function createPlateauWindowGeometry(width, height, radius, depth, holes = []) {
   const raw = new ExtrudeGeometry(shape, {
     depth,
     bevelEnabled: false,
-    curveSegments: 64,
+    curveSegments: 28,
   });
   raw.center();
   const nonIndexed = raw.index ? raw.toNonIndexed() : raw;
@@ -890,7 +891,7 @@ function createPlateauWindowGeometry(width, height, radius, depth, holes = []) {
 }
 
 function createFlashDiffuserGeometry(radius) {
-  return buildPolarOpticalMesh(radius, 44, 64, (t, cos, sin) => {
+  return buildPolarOpticalMesh(radius, 18, 32, (t, cos, sin) => {
     const ringPhase = (t * 5.5) % 1;
     const tooth = ringPhase < 0.72 ? ringPhase / 0.72 : (1 - ringPhase) / 0.28;
     const z = -Math.cos(t * Math.PI * 0.5) * 0.0018 - tooth * 0.00055;
@@ -1313,8 +1314,8 @@ function sideButtonStadium(length, width, depth, bevel) {
     bevelEnabled: bevel > 0,
     bevelThickness: bevel,
     bevelSize: bevel * 0.72,
-    bevelSegments: 8,
-    curveSegments: 28,
+    bevelSegments: 4,
+    curveSegments: 14,
   });
   geometry.rotateY(Math.PI / 2);
   geometry.center();
@@ -1437,7 +1438,7 @@ function addLens(parent, x, y, faceZ, radius, options = {}) {
     [0, 0, -0.0217],
   );
 
-  const bezelChamfer = new CylinderGeometry(radius + 0.004, radius, 0.0065, 64, 1, true);
+  const bezelChamfer = new CylinderGeometry(radius + 0.004, radius, 0.0065, 32, 1, true);
   bezelChamfer.rotateX(-Math.PI / 2);
   add(
     group,
@@ -1490,7 +1491,7 @@ function addLens(parent, x, y, faceZ, radius, options = {}) {
   const boreTopZ = -0.0155;
   const boreBottomZ = z1 + 0.0005;
   const boreHeight = boreBottomZ - boreTopZ;
-  const wellBoreWall = new CylinderGeometry(radius, radius, boreHeight, 64, 1, true);
+  const wellBoreWall = new CylinderGeometry(radius, radius, boreHeight, 32, 1, true);
   wellBoreWall.rotateX(-Math.PI / 2);
   add(
     group,
@@ -1506,7 +1507,7 @@ function addLens(parent, x, y, faceZ, radius, options = {}) {
     [0, 0, (boreTopZ + boreBottomZ) * 0.5],
   );
 
-  const outerBaffleStep = new RingGeometry(radius * step1Ratio, radius + 0.001, 64);
+  const outerBaffleStep = new RingGeometry(radius * step1Ratio, radius + 0.001, 32);
   outerBaffleStep.rotateY(Math.PI);
   add(
     group,
@@ -1526,7 +1527,7 @@ function addLens(parent, x, y, faceZ, radius, options = {}) {
     radius * step1Ratio,
     radius * step2OuterRatio,
     z2 - z1,
-    64,
+    32,
     1,
     true,
   );
@@ -1569,7 +1570,7 @@ function addLens(parent, x, y, faceZ, radius, options = {}) {
     radius * coreOuterRatio,
     radius * coreInnerRatio,
     innerDropHeight,
-    64,
+    32,
     1,
     true,
   );
@@ -1592,7 +1593,7 @@ function addLens(parent, x, y, faceZ, radius, options = {}) {
   const coreRetainingRing = new RingGeometry(
     radius * (coreInnerRatio - 0.008),
     radius * (coreInnerRatio + 0.02),
-    64,
+    32,
   );
   coreRetainingRing.rotateY(Math.PI);
   add(
@@ -1647,7 +1648,7 @@ function addLens(parent, x, y, faceZ, radius, options = {}) {
     [0, 0, coreSeatZ],
   );
 
-  const wellFloor = new CircleGeometry(radius + 0.001, 64);
+  const wellFloor = new CircleGeometry(radius + 0.001, 32);
   wellFloor.rotateY(Math.PI);
   add(
     group,
@@ -1926,8 +1927,8 @@ function buildPhone() {
       bevelEnabled: true,
       bevelThickness: 0.026,
       bevelSize: islandBevel,
-      bevelSegments: 16,
-      curveSegments: 48,
+      bevelSegments: 6,
+      curveSegments: 24,
     },
   );
   islandBaseGeom.center();
@@ -2096,6 +2097,18 @@ const box3Max = new Vector3(-Infinity, -Infinity, -Infinity);
 scene.traverse((child) => {
   if (!child.isMesh) {
     return;
+  }
+
+  if (!child.geometry.index) {
+    try {
+      const indexed = mergeVertices(child.geometry, 1e-5);
+      if (indexed && indexed.attributes.position.count < child.geometry.attributes.position.count) {
+        child.geometry.dispose();
+        child.geometry = indexed;
+      }
+    } catch {
+      // Keep original geometry if attributes cannot be welded cleanly.
+    }
   }
 
   child.geometry.computeBoundingBox();
