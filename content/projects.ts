@@ -519,7 +519,7 @@ export const projects: Project[] = [
     category: "web",
     tagline: "High-performance production portfolio built with Next.js App Router, GSAP, and AI-assisted workflows.",
     summary:
-      "Personal software engineer portfolio and hiring product engineered for ravidubey.in. Built with Next.js App Router, TypeScript, Tailwind CSS, GSAP ScrollTrigger pinned case studies, a hybrid 3D/2D React Three Fiber mobile showcase, a fact-grounded Gemini public assistant, an Auth.js-protected AI job application workbench with ATS/LaTeX resume tooling, transactional email via Resend, and Supabase persistence.",
+      "Personal software engineer portfolio and hiring product engineered for ravidubey.in. Built with Next.js App Router, TypeScript, Tailwind CSS, GSAP ScrollTrigger pinned case studies, a performance-tuned 3D/2D React Three Fiber mobile showcase (73.8% smaller 3D payload), a fact-grounded Gemini public assistant with chapter-scoped Q&A, an Auth.js-protected AI job application workbench with 1-page ATS/LaTeX resume tailoring, private Supabase visitor analytics, and Resend email.",
     role: "Creator & Software Engineer",
     liveUrl: "https://ravidubey.in",
     githubUrl: "https://github.com/rd273001/rd-portfolio",
@@ -541,9 +541,9 @@ export const projects: Project[] = [
     ],
     highlights: [
       "Engineered an accessible, high-performance web platform achieving PageSpeed Insights scores of 94 Mobile and 95 Desktop with GSAP ScrollTrigger pinned storytelling.",
-      "Built a hybrid 3D/2D mobile hardware showcase using React Three Fiber, Drei, and WebGL with responsive 2D frame and reduced-motion fallbacks.",
-      "Shipped a fact-grounded public Portfolio Assistant (/api/assistant) and a private Auth.js-gated Job Application Workbench (/admin/job-prep) using Gemini structured outputs, verified fact citations, and 1-page ATS/Overleaf LaTeX resume generation.",
-      "Engineered a protected Auth.js Google-authenticated admin portal (/admin/feedback) and Supabase database to moderate feedback and dynamically publish testimonials to the live site.",
+      "Built and optimized a hybrid 3D/2D mobile hardware showcase (React Three Fiber, Drei, WebGL), cutting 3D payload 73.8% (10.37 MB to 2.71 MB) via indexed GLB geometry and 512 HDRI downsampling with baked ContactShadows and demand-driven rendering.",
+      "Shipped a fact-grounded public Portfolio Assistant (/api/assistant) with chapter-scoped Q&A, free-tier model failover, and Supabase rate limits, plus an Auth.js-gated Job Application Workbench (/admin/job-prep) for 1-page ATS/Overleaf LaTeX tailoring.",
+      "Engineered a protected Auth.js Google-authenticated admin portal (/admin/feedback, /admin/analytics) with Supabase moderation, dynamic testimonials, and privacy-safe salted-hash visitor tracking.",
       "Built contact form with validated Next.js API route handlers and direct email delivery via Resend.",
       "Applied structured AI-assisted development (Cursor & Antigravity) with strictly typed content contracts and strict validation pipelines.",
     ],
