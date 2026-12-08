@@ -54,3 +54,6 @@ next-env.d.ts
 .tmp-lh/
 lighthouse-*.json
 psi-*.json
+
+# Local high-res HDRI source (runtime uses studio_small_08_512.hdr)
+public/hdri/studio_small_08_1k.hdr
