@@ -56,7 +56,7 @@ export function Field({
           <span
             className={cn(
               "ml-1 font-normal",
-              onDark ? "text-background/55" : "text-muted",
+              onDark ? "text-background/65" : "text-muted",
             )}
           >
             (optional)
@@ -104,7 +104,7 @@ export function controlClassName(
     onDark
       ? cn(
           "border-background/25 bg-background/10 text-background",
-          "placeholder:text-background/45",
+          "placeholder:text-background/60",
           "hover:border-background/40",
           "focus:border-background focus:bg-background/15",
           invalid && "border-background/60",

@@ -28,6 +28,9 @@ const nextConfig: NextConfig = {
   images: {
     qualities: [75, 95],
   },
+  experimental: {
+    inlineCss: true,
+  },
   // Production: remove console.log/info/debug/warn from app code; keep console.error.
   // Dev (`next dev`) is unchanged. Library console output is handled separately (e.g. Three.js).
   compiler: {

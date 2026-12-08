@@ -82,7 +82,7 @@ const TestimonialCard = memo(function TestimonialCard({
   return (
     <div
       aria-hidden={decorative || undefined}
-      className="group relative flex w-[330px] shrink-0 sm:w-[420px] md:w-[460px]"
+      className="group relative flex w-82.5 shrink-0 sm:w-105 md:w-115"
     >
       {/* Card-wide hit area. Only pressing the card itself (this overlay) triggers the card's
           active state; the inner "Read full feedback" button sits above it, so pressing that
@@ -536,7 +536,7 @@ export function TestimonialsMarquee({ items }: TestimonialsMarqueeProps) {
           }}
           onTouchEnd={pause}
           onTouchCancel={pause}
-          className={`flex overflow-x-auto overscroll-x-contain py-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${looping ? "" : "mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8"
+          className={`flex overflow-x-auto overscroll-x-contain py-1.5 scrollbar-none [&::-webkit-scrollbar]:hidden ${looping ? "" : "mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8"
             }`}
         >
           {looping ? (
@@ -576,11 +576,11 @@ export function TestimonialsMarquee({ items }: TestimonialsMarqueeProps) {
           <>
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 left-0 w-12 bg-gradient-to-r from-background to-transparent sm:w-24"
+              className="pointer-events-none absolute inset-y-0 left-0 w-12 bg-linear-to-r from-background to-transparent sm:w-24"
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-background to-transparent sm:w-24"
+              className="pointer-events-none absolute inset-y-0 right-0 w-12 bg-linear-to-l from-background to-transparent sm:w-24"
             />
           </>
         ) : null}
@@ -590,7 +590,7 @@ export function TestimonialsMarquee({ items }: TestimonialsMarqueeProps) {
       <div className="mt-5 flex flex-col items-center gap-3">
         {looping ? (
           <div
-            className="flex items-center justify-center gap-2"
+            className="flex items-center justify-center"
             role="tablist"
             aria-label="Feedback navigation"
           >
@@ -609,11 +609,16 @@ export function TestimonialsMarquee({ items }: TestimonialsMarqueeProps) {
                     e.preventDefault();
                     scrollToItem(i);
                   }}
-                  className={`cursor-pointer rounded-full transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground ${isSelected
+                  className="group inline-flex min-h-6 min-w-6 cursor-pointer touch-manipulation items-center justify-center rounded-full px-1 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-foreground"
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`block rounded-full transition-all duration-300 ${isSelected
                       ? "h-1.5 w-5 bg-foreground/75"
-                      : "size-1.5 bg-border hover:bg-muted/50"
-                    }`}
-                />
+                      : "size-1.5 bg-border group-hover:bg-muted/50"
+                      }`}
+                  />
+                </button>
               );
             })}
           </div>
