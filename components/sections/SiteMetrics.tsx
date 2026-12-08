@@ -76,15 +76,15 @@ export function SiteMetrics() {
             The Work section’s original 3D phone and measured asset sizes below.
             PageSpeed score cards are filled from{" "}
             <a
-              href="https://pagespeed.web.dev/analysis?url=https://www.ravidubey.in"
+              href="https://pagespeed.web.dev/analysis?url=https://ravidubey.in"
               target="_blank"
               rel="noopener noreferrer"
               className="text-foreground underline decoration-border underline-offset-4 transition-colors hover:decoration-foreground"
             >
               PageSpeed Insights
             </a>{" "}
-            on https://www.ravidubey.in (28 Sep 2026). SEO and Best Practices
-            were 100 in the same runs.
+            on https://ravidubey.in (8 Dec 2026). SEO was 100 and Best Practices
+            was 96 in the same runs.
           </p>
         </div>
 
