@@ -350,7 +350,7 @@ export const MASTER_RESUMES: Record<
           },
           {
             id: "web-proj-port-2",
-            text: "Measured 94 Mobile / 95 Desktop PageSpeed performance, 96 Accessibility, and 100 SEO/Best Practices with reduced-motion and static fallbacks.",
+            text: "Measured 100 Mobile / 99 Desktop PageSpeed performance (1.1 s / 0.3 s LCP), 100 Accessibility, 96 Best Practices, and 100 SEO with reduced-motion and static fallbacks.",
             factIds: [
               "metric:site-lighthouse-mobile-performance",
               "metric:site-lighthouse-desktop-performance",

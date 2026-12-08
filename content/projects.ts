@@ -540,7 +540,7 @@ export const projects: Project[] = [
       "Antigravity",
     ],
     highlights: [
-      "Engineered an accessible, high-performance web platform achieving PageSpeed Insights scores of 94 Mobile and 95 Desktop with GSAP ScrollTrigger pinned storytelling.",
+      "Engineered an accessible, high-performance web platform achieving PageSpeed Insights scores of 100 Mobile, 99 Desktop, 100 Accessibility, and 100 SEO with GSAP ScrollTrigger pinned storytelling.",
       "Built and optimized a hybrid 3D/2D mobile hardware showcase (React Three Fiber, Drei, WebGL), cutting 3D payload 73.8% (10.37 MB to 2.71 MB) via indexed GLB geometry and 512 HDRI downsampling with baked ContactShadows and demand-driven rendering.",
       "Shipped a fact-grounded public Portfolio Assistant (/api/assistant) with chapter-scoped Q&A, free-tier model failover, and Supabase rate limits, plus an Auth.js-gated Job Application Workbench (/admin/job-prep) for 1-page ATS/Overleaf LaTeX tailoring.",
       "Engineered a protected Auth.js Google-authenticated admin portal (/admin/feedback, /admin/analytics) with Supabase moderation, dynamic testimonials, and privacy-safe salted-hash visitor tracking.",
