@@ -251,7 +251,7 @@ export function CustomSelect({
           controlClassName(invalid, tone),
           "flex items-center justify-between gap-3 pr-3 text-left",
           showPlaceholder &&
-            (onDark ? "text-background/50" : "text-muted"),
+            (onDark ? "text-background/65" : "text-muted"),
           triggerClassName,
         )}
       >

@@ -168,7 +168,7 @@ export function AndroidPhoneFrame({
                             ? "opacity-100 z-1"
                             : "opacity-0 pointer-events-none z-0",
                         )}
-                        priority={index === 0 || priority}
+                        priority={priority && index === 0}
                         onLoad={() =>
                           setLoadedScreens((prev) => ({ ...prev, [src]: true }))
                         }

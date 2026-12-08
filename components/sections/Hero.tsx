@@ -46,14 +46,14 @@ export function Hero() {
                 {heroMetrics.map((metric) => (
                   <div
                     key={metric.id}
-                    className="bg-surface px-3 py-3.5 sm:px-5 sm:py-5"
+                    className="flex flex-col-reverse justify-end bg-surface px-3 py-3.5 sm:px-5 sm:py-5"
                   >
-                    <dd className="text-lg font-semibold tracking-tight sm:text-2xl">
-                      {metric.value}
-                    </dd>
                     <dt className="mt-1 text-xs leading-4 text-muted sm:text-sm sm:leading-5">
                       {metric.label}
                     </dt>
+                    <dd className="text-lg font-semibold tracking-tight sm:text-2xl">
+                      {metric.value}
+                    </dd>
                   </div>
                 ))}
               </dl>

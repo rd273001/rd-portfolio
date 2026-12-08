@@ -446,7 +446,6 @@ export function SiteHeader({
             "inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2.5 rounded-md tracking-tight md:gap-3",
             focusRing,
           )}
-          aria-label={`${brand} — Software Engineer`}
           onClick={onBrandClick}
         >
           <BrandMark className="md:size-9" />

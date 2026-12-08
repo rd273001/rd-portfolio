@@ -323,6 +323,7 @@ export function MobileShowcaseEnhancement({
   });
   const [isNearViewport, setIsNearViewport] = useState(false);
   const [isInViewport, setIsInViewport] = useState(false);
+  const [desktopIdleReady, setDesktopIdleReady] = useState(false);
   const [sceneFailed, setSceneFailed] = useState(false);
   const [sceneReady, setSceneReady] = useState(false);
   const [capabilities, setCapabilities] = useState<SceneCapabilities>({
@@ -428,7 +429,63 @@ export function MobileShowcaseEnhancement({
     !capabilities.lowMemory &&
     !sceneFailed &&
     (capabilities.desktopLayout || capabilities.finePointer);
-  const canWarmDesktop = preferWebGLShowcase;
+
+  useEffect(() => {
+    if (!preferWebGLShowcase || desktopIdleReady) {
+      return;
+    }
+
+    let cancelled = false;
+    let delayTimer: number | null = null;
+
+    const markReady = () => {
+      if (cancelled) {
+        return;
+      }
+      setDesktopIdleReady(true);
+    };
+
+    const onInteraction = () => {
+      markReady();
+    };
+
+    const scheduleIdleWarm = () => {
+      if (cancelled || delayTimer !== null) {
+        return;
+      }
+      delayTimer = window.setTimeout(() => {
+        runInBackground(markReady);
+      }, 2500);
+    };
+
+    window.addEventListener("scroll", onInteraction, { passive: true, once: true });
+    window.addEventListener("wheel", onInteraction, { passive: true, once: true });
+    window.addEventListener("pointerdown", onInteraction, { passive: true, once: true });
+    window.addEventListener("touchstart", onInteraction, { passive: true, once: true });
+    window.addEventListener("keydown", onInteraction, { passive: true, once: true });
+
+    if (document.readyState === "complete") {
+      scheduleIdleWarm();
+    } else {
+      window.addEventListener("load", scheduleIdleWarm, { once: true });
+    }
+
+    return () => {
+      cancelled = true;
+      if (delayTimer !== null) {
+        window.clearTimeout(delayTimer);
+      }
+      window.removeEventListener("scroll", onInteraction);
+      window.removeEventListener("wheel", onInteraction);
+      window.removeEventListener("pointerdown", onInteraction);
+      window.removeEventListener("touchstart", onInteraction);
+      window.removeEventListener("keydown", onInteraction);
+      window.removeEventListener("load", scheduleIdleWarm);
+    };
+  }, [desktopIdleReady, preferWebGLShowcase]);
+
+  const canWarmDesktop =
+    preferWebGLShowcase && (isNearViewport || desktopIdleReady);
   const canWarmMobile = mobile3DEligible && isNearViewport;
   const canWarmAssets = canWarmDesktop || canWarmMobile;
   const assetsReady = useBackgroundSceneAssets(canWarmAssets, setSceneFailed);
@@ -663,7 +720,7 @@ export function MobileShowcaseEnhancement({
             <h4 className="text-3xl font-semibold tracking-[-0.04em] sm:text-4xl">
               {activeProject.name}
             </h4>
-            <p className="mt-3.5 min-h-[6rem] text-sm leading-6 text-background/70 sm:mt-4 sm:min-h-[5.25rem] sm:text-base sm:leading-7">
+            <p className="mt-3.5 min-h-24 text-sm leading-6 text-background/70 sm:mt-4 sm:min-h-21 sm:text-base sm:leading-7">
               {activeProject.tagline}
             </p>
 
@@ -784,8 +841,8 @@ export function MobileShowcaseEnhancement({
 
         <div
           className={`relative overflow-hidden border-t border-background/15 bg-[#050505] p-8 sm:p-10 lg:border-l lg:border-t-0 lg:p-10 ${preferWebGLShowcase || capabilities.desktopLayout
-              ? "min-h-176"
-              : "min-h-144 lg:min-h-176"
+            ? "min-h-176"
+            : "min-h-144 lg:min-h-176"
             }`}
         >
           <div
@@ -802,8 +859,8 @@ export function MobileShowcaseEnhancement({
           <div
             aria-hidden="true"
             className={`pointer-events-none absolute inset-0 z-10 flex items-center justify-center transition-opacity duration-500 ${preferWebGLShowcase || mobile3DEligible
-                ? "flex"
-                : "hidden lg:flex"
+              ? "flex"
+              : "hidden lg:flex"
               } ${sceneReady ? "opacity-0" : "opacity-100"}`}
           >
             {mobile3DEligible ? (
@@ -827,8 +884,8 @@ export function MobileShowcaseEnhancement({
             <>
               <div
                 className={`absolute inset-0 z-0 flex items-stretch justify-center px-8 transition-opacity duration-500 ${preferWebGLShowcase || mobile3DEligible
-                    ? "flex"
-                    : "hidden lg:flex"
+                  ? "flex"
+                  : "hidden lg:flex"
                   } ${sceneReady
                     ? capabilities.finePointer
                       ? "pointer-events-auto opacity-100"
@@ -838,11 +895,11 @@ export function MobileShowcaseEnhancement({
                 aria-hidden={!sceneReady}
               >
                 <div
-                  className={`relative mx-auto h-full w-full max-w-[38.5rem] ${capabilities.finePointer
-                      ? sceneReady
-                        ? "pointer-events-auto"
-                        : "pointer-events-none"
+                  className={`relative mx-auto h-full w-full max-w-154 ${capabilities.finePointer
+                    ? sceneReady
+                      ? "pointer-events-auto"
                       : "pointer-events-none"
+                    : "pointer-events-none"
                     }`}
                 >
                   <SceneErrorBoundary onError={markSceneFailed}>
