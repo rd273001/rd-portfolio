@@ -17,6 +17,8 @@ export type RoleFocus =
   | "fullstack"
   | "general";
 
+export type CoverLetterFormat = "plain" | "formal_letter";
+
 export type ImageAttachmentInput = {
   mimeType: string;
   data: string; // base64 without data URL prefix
@@ -29,6 +31,7 @@ export type WorkbenchRequest = {
   jobUrl: string;
   roleFocus: RoleFocus;
   masterVariant: MasterResumeVariant;
+  coverLetterFormat: CoverLetterFormat;
   jdText: string;
   customResumeText: string;
   applicationQuestions: string;
@@ -138,6 +141,9 @@ export function parseWorkbenchRequest(
   const masterVariant: MasterResumeVariant =
     raw.masterVariant === "web" ? "web" : "mobile";
 
+  const coverLetterFormat: CoverLetterFormat =
+    raw.coverLetterFormat === "formal_letter" ? "formal_letter" : "plain";
+
   const images = parseImages(raw.images);
   if (images === null) {
     return {
@@ -180,6 +186,7 @@ export function parseWorkbenchRequest(
       jobUrl,
       roleFocus,
       masterVariant,
+      coverLetterFormat,
       jdText,
       customResumeText: trimBounded(
         raw.customResumeText,

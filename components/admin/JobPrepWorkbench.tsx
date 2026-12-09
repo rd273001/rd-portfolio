@@ -30,6 +30,7 @@ import type {
 } from "@/lib/ai/resume/types";
 import type {
   ApplicationQaOutput,
+  CoverLetterFormat,
   CoverLetterOutput,
   InterviewPrepOutput,
   JdAnalysisOutput,
@@ -40,7 +41,11 @@ import type {
 } from "@/lib/ai/schemas/workbench";
 import { cn } from "@/lib/cn";
 
-import { CoverLetterPrintSurface, ResumeAtsPreview } from "./ResumeAtsPreview";
+import {
+  CoverLetterPrintSurface,
+  InterviewPrepPrintSurface,
+  ResumeAtsPreview,
+} from "./ResumeAtsPreview";
 
 type AttachmentImage = {
   id: string;
@@ -273,6 +278,10 @@ export function JobPrepWorkbench({
   const [useTailoredSkills, setUseTailoredSkills] = useState(true);
 
   // Editable cover letter state
+  const [coverLetterFormat, setCoverLetterFormat] =
+    useState<CoverLetterFormat>("plain");
+  const [generatedCoverLetterFormat, setGeneratedCoverLetterFormat] =
+    useState<CoverLetterFormat | null>(null);
   const [editableCoverLetter, setEditableCoverLetter] = useState<{
     subject: string;
     greeting: string;
@@ -289,9 +298,9 @@ export function JobPrepWorkbench({
     Record<number, boolean>
   >({});
 
-  // Print target ("resume" | "cover-letter" | null)
+  // Print target ("resume" | "cover-letter" | "interview-prep" | null)
   const [printTarget, setPrintTarget] = useState<
-    "resume" | "cover-letter" | null
+    "resume" | "cover-letter" | "interview-prep" | null
   >(null);
 
   useEffect(() => {
@@ -418,6 +427,7 @@ export function JobPrepWorkbench({
           jobUrl,
           roleFocus,
           masterVariant,
+          coverLetterFormat,
           jdText,
           customResumeText,
           applicationQuestions,
@@ -492,6 +502,7 @@ export function JobPrepWorkbench({
 
       if (task === "cover_letter") {
         const cl = body.result as CoverLetterOutput;
+        setGeneratedCoverLetterFormat(coverLetterFormat);
         setEditableCoverLetter({
           subject: cl.subject,
           greeting: cl.greeting,
@@ -656,19 +667,41 @@ export function JobPrepWorkbench({
   }
 
   const fullCoverLetterText = editableCoverLetter
-    ? [
-      editableCoverLetter.subject
-        ? `Subject: ${editableCoverLetter.subject}\n`
-        : null,
-      editableCoverLetter.greeting,
-      "",
-      editableCoverLetter.body,
-      "",
-      editableCoverLetter.closing,
-      editableCoverLetter.signOff,
-    ]
-      .filter((line) => line !== null)
-      .join("\n")
+    ? coverLetterFormat === "formal_letter"
+      ? [
+        new Intl.DateTimeFormat("en-US", {
+          month: "long",
+          day: "numeric",
+          year: "numeric",
+        }).format(new Date()),
+        "",
+        "Hiring Team",
+        companyName ? companyName : null,
+        editableCoverLetter.subject
+          ? `Re: ${editableCoverLetter.subject}`
+          : jobTitle
+            ? `Re: Application for ${jobTitle}`
+            : null,
+        "",
+        editableCoverLetter.greeting,
+        "",
+        editableCoverLetter.body,
+        "",
+        editableCoverLetter.closing,
+        editableCoverLetter.signOff,
+      ]
+        .filter((line) => line !== null)
+        .join("\n")
+      : [
+        editableCoverLetter.greeting,
+        "",
+        editableCoverLetter.body,
+        "",
+        editableCoverLetter.closing,
+        editableCoverLetter.signOff,
+      ]
+        .filter((line) => line !== null)
+        .join("\n")
     : "";
 
   const currentTabConfig = TASK_TABS.find((t) => t.id === activeTab)!;
@@ -1557,18 +1590,68 @@ export function JobPrepWorkbench({
       {activeTab === "cover_letter" ? (
         <div className="space-y-5">
           <div data-print-hidden className="space-y-4">
+            <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-border bg-surface px-4 py-3 text-xs">
+              <input
+                type="checkbox"
+                checked={coverLetterFormat === "formal_letter"}
+                onChange={(e) =>
+                  setCoverLetterFormat(
+                    e.target.checked ? "formal_letter" : "plain",
+                  )
+                }
+                className="mt-0.5 size-4 rounded border-border accent-foreground"
+              />
+              <span>
+                <span className="font-semibold text-foreground">
+                  Format as 1-page formal PDF / Doc letter
+                </span>
+                <span className="mt-0.5 block text-muted">
+                  Uses formal 1-page business-letter structure (date, recipient
+                  block, Re: line, 3 structured paragraphs) instead of plain
+                  application-form text.
+                </span>
+              </span>
+            </label>
+
             {!editableCoverLetter ? (
               <div className="rounded-3xl border border-border bg-surface p-6 text-sm text-muted">
                 Click <strong>Draft Cover Letter</strong> to generate an
-                editable, verified plain-text cover letter grounded in selected
-                project evidence. PDF export is triggered only when you click it.
+                editable, verified{" "}
+                {coverLetterFormat === "formal_letter"
+                  ? "formal letter for PDF / Doc attachment"
+                  : "plain-text cover letter"}{" "}
+                grounded in selected project evidence. PDF export is triggered
+                only when you click it.
               </div>
             ) : (
               <div className="rounded-3xl border border-border bg-surface p-5 sm:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <h3 className="text-base font-semibold">
-                    Cover Letter Draft (Editable Plain Text)
-                  </h3>
+                  <div>
+                    <h3 className="text-base font-semibold">
+                      {coverLetterFormat === "formal_letter"
+                        ? "Formal Cover Letter Draft (PDF / Doc Format)"
+                        : "Cover Letter Draft (Editable Plain Text)"}
+                    </h3>
+                    {generatedCoverLetterFormat !== null &&
+                    generatedCoverLetterFormat !== coverLetterFormat ? (
+                      <p className="mt-0.5 text-xs text-muted">
+                        Layout switched — click{" "}
+                        <button
+                          type="button"
+                          disabled={loadingTask !== null}
+                          onClick={() => void runTask("cover_letter")}
+                          className="cursor-pointer font-medium text-foreground underline underline-offset-2 hover:opacity-80 disabled:opacity-50"
+                        >
+                          Regenerate in{" "}
+                          {coverLetterFormat === "formal_letter"
+                            ? "Formal Letter"
+                            : "Email / Form"}{" "}
+                          tone
+                        </button>{" "}
+                        to rewrite the prose too.
+                      </p>
+                    ) : null}
+                  </div>
                   <div className="flex flex-wrap gap-2">
                     <CopyButton
                       text={fullCoverLetterText}
@@ -1586,7 +1669,9 @@ export function JobPrepWorkbench({
 
                 <div className="mt-4 space-y-3">
                   <label className="block text-xs font-medium text-muted">
-                    Subject Line
+                    {coverLetterFormat === "formal_letter"
+                      ? "Reference Line (Re:)"
+                      : "Subject Line"}
                     <input
                       type="text"
                       value={editableCoverLetter.subject}
@@ -1675,6 +1760,9 @@ export function JobPrepWorkbench({
                 signOff: editableCoverLetter.signOff,
                 factIds: results.cover_letter?.data.factIds ?? [],
               }}
+              format={coverLetterFormat}
+              companyName={companyName}
+              jobTitle={jobTitle}
               active={printTarget === "cover-letter"}
             />
           ) : null}
@@ -1863,76 +1951,96 @@ export function JobPrepWorkbench({
 
       {/* Tab 6: Interview Prep */}
       {activeTab === "interview_prep" ? (
-        <div data-print-hidden className="space-y-5">
-          {!results.interview_prep ? (
-            <div className="rounded-3xl border border-border bg-surface p-6 text-sm text-muted">
-              Click <strong>Generate Interview Prep</strong> to get likely JD,
-              DFC, AptiBooster, React Native, Next.js, and behavioral questions
-              plus private preparation gap advice.
-            </div>
-          ) : (
-            (() => {
-              const prep = results.interview_prep.data;
-              return (
-                <div className="space-y-5">
-                  <div className="rounded-3xl border border-border bg-surface p-5 sm:p-6">
-                    <h3 className="text-base font-semibold">
-                      Likely Questions & Grounded Answer Outlines
-                    </h3>
-                    <ul className="mt-4 space-y-4">
-                      {prep.technicalQuestions.map((q, idx) => (
-                        <li
-                          key={idx}
-                          className="rounded-2xl border border-border bg-background p-4 text-xs"
-                        >
-                          <div className="flex flex-wrap items-start justify-between gap-2">
-                            <p className="text-sm font-semibold text-foreground">
-                              {q.question}
-                            </p>
-                            <span className="rounded-full border border-border bg-surface px-2.5 py-0.5 font-mono text-[10px] uppercase text-muted">
-                              {q.category}
-                            </span>
-                          </div>
-                          <p className="mt-1.5 text-muted">
-                            <strong>Tests:</strong> {q.whatInterviewerTests}
-                          </p>
-                          <ul className="mt-2 list-disc space-y-1 pl-4 text-foreground">
-                            {q.answerOutline.map((point, i) => (
-                              <li key={i}>{point}</li>
-                            ))}
-                          </ul>
-                        </li>
-                      ))}
-                    </ul>
-                    <EvidenceBadges evidence={results.interview_prep.evidence} />
-                  </div>
-
-                  {prep.honestPreparationGaps.length > 0 ? (
+        <div className="space-y-5">
+          <div data-print-hidden className="space-y-5">
+            {!results.interview_prep ? (
+              <div className="rounded-3xl border border-border bg-surface p-6 text-sm text-muted">
+                Click <strong>Generate Interview Prep</strong> to get likely JD,
+                DFC, AptiBooster, React Native, Next.js, and behavioral questions
+                plus private preparation gap advice.
+              </div>
+            ) : (
+              (() => {
+                const prep = results.interview_prep.data;
+                return (
+                  <div className="space-y-5">
                     <div className="rounded-3xl border border-border bg-surface p-5 sm:p-6">
-                      <h3 className="text-base font-semibold">
-                        Honest Preparation Gaps (Private Coaching)
-                      </h3>
-                      <ul className="mt-3 space-y-2.5 text-xs">
-                        {prep.honestPreparationGaps.map((gap, i) => (
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <h3 className="text-base font-semibold">
+                          Likely Questions & Grounded Answer Outlines
+                        </h3>
+                        <Button
+                          variant="secondary"
+                          onClick={() => setPrintTarget("interview-prep")}
+                          className="px-3.5 py-1.5 text-xs"
+                        >
+                          Export Interview Q&amp;A PDF
+                        </Button>
+                      </div>
+                      <ul className="mt-4 space-y-4">
+                        {prep.technicalQuestions.map((q, idx) => (
                           <li
-                            key={i}
-                            className="rounded-xl border border-border bg-background p-3.5"
+                            key={idx}
+                            className="rounded-2xl border border-border bg-background p-4 text-xs"
                           >
-                            <p className="font-semibold text-foreground">
-                              {gap.area}
+                            <div className="flex flex-wrap items-start justify-between gap-2">
+                              <p className="text-sm font-semibold text-foreground">
+                                {q.question}
+                              </p>
+                              <span className="rounded-full border border-border bg-surface px-2.5 py-0.5 font-mono text-[10px] uppercase text-muted">
+                                {q.category}
+                              </span>
+                            </div>
+                            <p className="mt-1.5 text-muted">
+                              <strong>Tests:</strong> {q.whatInterviewerTests}
                             </p>
-                            <p className="mt-1 text-muted">
-                              {gap.howToHandleHonesty}
-                            </p>
+                            <ul className="mt-2 list-disc space-y-1 pl-4 text-foreground">
+                              {q.answerOutline.map((point, i) => (
+                                <li key={i}>{point}</li>
+                              ))}
+                            </ul>
                           </li>
                         ))}
                       </ul>
+                      <EvidenceBadges evidence={results.interview_prep.evidence} />
                     </div>
-                  ) : null}
-                </div>
-              );
-            })()
-          )}
+
+                    {prep.honestPreparationGaps.length > 0 ? (
+                      <div className="rounded-3xl border border-border bg-surface p-5 sm:p-6">
+                        <h3 className="text-base font-semibold">
+                          Honest Preparation Gaps (Private Coaching)
+                        </h3>
+                        <ul className="mt-3 space-y-2.5 text-xs">
+                          {prep.honestPreparationGaps.map((gap, i) => (
+                            <li
+                              key={i}
+                              className="rounded-xl border border-border bg-background p-3.5"
+                            >
+                              <p className="font-semibold text-foreground">
+                                {gap.area}
+                              </p>
+                              <p className="mt-1 text-muted">
+                                {gap.howToHandleHonesty}
+                              </p>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ) : null}
+                  </div>
+                );
+              })()
+            )}
+          </div>
+
+          {results.interview_prep ? (
+            <InterviewPrepPrintSurface
+              prep={results.interview_prep.data}
+              companyName={companyName}
+              jobTitle={jobTitle}
+              active={printTarget === "interview-prep"}
+            />
+          ) : null}
         </div>
       ) : null}
     </div>
