@@ -1,9 +1,13 @@
 import type { MasterResumeDocument } from "@/lib/ai/resume/types";
-import type { CoverLetterOutput } from "@/lib/ai/schemas/workbench";
+import type {
+  CoverLetterFormat,
+  CoverLetterOutput,
+  InterviewPrepOutput,
+} from "@/lib/ai/schemas/workbench";
 
 type ResumeAtsPreviewProps = {
   resume: MasterResumeDocument;
-  activePrintTarget: "resume" | "cover-letter" | null;
+  activePrintTarget: "resume" | "cover-letter" | "interview-prep" | null;
 };
 
 /**
@@ -246,18 +250,37 @@ export function ResumeAtsPreview({
 type CoverLetterPrintSurfaceProps = {
   header: MasterResumeDocument["header"];
   letter: CoverLetterOutput;
+  format?: CoverLetterFormat;
+  companyName?: string;
+  jobTitle?: string;
   active: boolean;
 };
 
 export function CoverLetterPrintSurface({
   header,
   letter,
+  format = "plain",
+  companyName,
+  jobTitle,
   active,
 }: CoverLetterPrintSurfaceProps) {
+  const isFormal = format === "formal_letter";
+  const formattedDate = new Intl.DateTimeFormat("en-US", {
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  }).format(new Date());
+  const referenceLine =
+    letter.subject || (jobTitle ? `Application for ${jobTitle}` : "");
+
   return (
     <article
       data-print-document={active ? "active" : undefined}
-      className="hidden print:block font-serif text-[#111111]"
+      className={
+        active
+          ? "hidden print:block font-serif text-[#111111]"
+          : "hidden"
+      }
     >
       <header className="border-b border-[#111111] pb-3">
         <h2 className="text-[20px] font-semibold">{header.name}</h2>
@@ -266,17 +289,126 @@ export function CoverLetterPrintSurface({
           {header.links.map((l) => l.label).join(" | ")}
         </p>
       </header>
-      <div className="mt-6 space-y-4 text-[11.5px] leading-[1.6]">
-        {letter.subject ? (
-          <p className="font-semibold">Subject: {letter.subject}</p>
-        ) : null}
-        <p>{letter.greeting}</p>
-        {letter.paragraphs.map((para, i) => (
-          <p key={i}>{para}</p>
+
+      {isFormal ? (
+        <div className="mt-4 space-y-3.5 text-[11px] leading-[1.55]">
+          <p className="text-[#333333]">{formattedDate}</p>
+          <div className="space-y-0.5">
+            <p className="font-semibold">Hiring Team</p>
+            {companyName ? <p>{companyName}</p> : null}
+            {referenceLine ? (
+              <p className="pt-1 font-semibold">Re: {referenceLine}</p>
+            ) : null}
+          </div>
+          <p>{letter.greeting}</p>
+          <div className="space-y-2.5">
+            {letter.paragraphs.map((para, i) => (
+              <p key={i}>{para}</p>
+            ))}
+          </div>
+          <p>{letter.closing}</p>
+          <p className="whitespace-pre-line font-semibold">{letter.signOff}</p>
+        </div>
+      ) : (
+        <div className="mt-6 space-y-4 text-[11.5px] leading-[1.6]">
+          {letter.subject ? (
+            <p className="font-semibold">Subject: {letter.subject}</p>
+          ) : null}
+          <p>{letter.greeting}</p>
+          {letter.paragraphs.map((para, i) => (
+            <p key={i}>{para}</p>
+          ))}
+          <p>{letter.closing}</p>
+          <p className="whitespace-pre-line font-semibold">{letter.signOff}</p>
+        </div>
+      )}
+    </article>
+  );
+}
+
+type InterviewPrepPrintSurfaceProps = {
+  prep: InterviewPrepOutput;
+  companyName?: string;
+  jobTitle?: string;
+  active: boolean;
+};
+
+export function InterviewPrepPrintSurface({
+  prep,
+  companyName,
+  jobTitle,
+  active,
+}: InterviewPrepPrintSurfaceProps) {
+  const roleLabel = [jobTitle, companyName].filter(Boolean).join(" — ");
+
+  return (
+    <article
+      data-print-document={active ? "active" : undefined}
+      className={
+        active
+          ? "hidden print:block font-sans text-[#111111]"
+          : "hidden"
+      }
+    >
+      <header className="border-b border-[#111111] pb-3">
+        <p className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-[#555555]">
+          Interview Preparation • Grounded Q&amp;A
+        </p>
+        <h2 className="mt-1 text-[18px] font-bold tracking-tight">
+          {roleLabel || "Likely Questions & Grounded Answer Outlines"}
+        </h2>
+        <p className="mt-0.5 text-[10.5px] text-[#444444]">
+          {prep.technicalQuestions.length} questions
+          {prep.honestPreparationGaps.length > 0
+            ? ` • ${prep.honestPreparationGaps.length} preparation gap notes`
+            : ""}
+        </p>
+      </header>
+
+      <section className="mt-4 space-y-3">
+        {prep.technicalQuestions.map((q, idx) => (
+          <div
+            key={idx}
+            className="break-inside-avoid rounded-lg border border-[#d4d4d4] p-3 text-[10.5px] leading-[1.45]"
+          >
+            <div className="flex items-start justify-between gap-3">
+              <p className="text-[11.5px] font-semibold text-[#111111]">
+                {idx + 1}. {q.question}
+              </p>
+              <span className="shrink-0 rounded-full border border-[#cccccc] px-2 py-0.5 font-mono text-[9px] uppercase text-[#444444]">
+                {q.category}
+              </span>
+            </div>
+            <p className="mt-1 text-[#444444]">
+              <strong>Tests:</strong> {q.whatInterviewerTests}
+            </p>
+            <ul className="mt-1.5 list-disc space-y-1 pl-4 text-[#111111]">
+              {q.answerOutline.map((point, i) => (
+                <li key={i}>{point}</li>
+              ))}
+            </ul>
+          </div>
         ))}
-        <p>{letter.closing}</p>
-        <p className="font-semibold">{letter.signOff}</p>
-      </div>
+      </section>
+
+      {prep.honestPreparationGaps.length > 0 ? (
+        <section className="mt-5">
+          <h3 className="border-b border-[#d4d4d4] pb-1.5 text-[13px] font-semibold">
+            Honest Preparation Gaps (Private Coaching)
+          </h3>
+          <div className="mt-2.5 space-y-2">
+            {prep.honestPreparationGaps.map((gap, i) => (
+              <div
+                key={i}
+                className="break-inside-avoid rounded-lg border border-[#d4d4d4] p-2.5 text-[10.5px] leading-[1.45]"
+              >
+                <p className="font-semibold text-[#111111]">{gap.area}</p>
+                <p className="mt-0.5 text-[#444444]">{gap.howToHandleHonesty}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      ) : null}
     </article>
   );
 }

@@ -63,11 +63,12 @@ const TASK_INSTRUCTIONS: Record<WorkbenchTask, string> = {
   ].join("\n"),
 
   cover_letter: [
-    "TASK: Write a concise, natural, human-sounding cover letter (plain copyable text components, NO exaggeration or AI clichés).",
-    "1. Highlight 2-3 specific, relevant verified achievements tied to what this JD asks for.",
-    "2. Do NOT repeat every resume bullet.",
-    "3. Do NOT invent company flattery, product praise, personal referrals, or prior conversations unless explicitly provided in USER NOTES.",
-    "4. Include valid supporting 'factIds'.",
+    "TASK: Write a concise, natural, human-sounding cover letter meant to be pasted directly into a job application form's text box (NO formal business-letter headers, NO exaggeration, NO AI clichés).",
+    "1. Keep it crisp (~120-180 words, 2-3 short paragraphs) — direct, confident, conversational tone.",
+    "2. Highlight 2-3 specific, relevant verified achievements with real numbers tied to what this JD asks for, without repeating every resume bullet.",
+    "3. Set 'subject' to empty string '' (not needed for application form text boxes).",
+    "4. Do NOT invent company flattery, product praise, personal referrals, or prior conversations unless explicitly provided in USER NOTES.",
+    "5. Include valid supporting 'factIds'.",
   ].join("\n"),
 
   application_qa: [
@@ -380,15 +381,37 @@ export const TASK_JSON_SCHEMAS: Record<WorkbenchTask, Record<string, unknown>> =
   },
 };
 
+function getCoverLetterInstruction(format: WorkbenchRequest["coverLetterFormat"]) {
+  if (format === "formal_letter") {
+    return [
+      "TASK: Write a formal, structured 1-PAGE cover letter formatted for a PDF/DOC attachment (NOT an email message or form blurb), with NO exaggeration or AI clichés.",
+      "CRITICAL 1-PAGE RULE: Keep total body length to ~220-270 words across 3 concise paragraphs so the full letter (header, date, recipient block, salutation, body, signature) fits comfortably on ONE US Letter page.",
+      "1. Set 'subject' to a concise formal reference line (e.g. 'Application for <Job Title>'), NOT an email subject hook.",
+      "2. Set 'greeting' to a formal salutation (e.g. 'Dear Hiring Team,' or 'Dear <Company> Hiring Team,').",
+      "3. Write 3 formal business-letter 'paragraphs': (a) clear opening stating the target role, core fit, and readiness, (b) focused middle paragraph connecting 2-3 verified engineering achievements with metrics directly to JD priorities, (c) concise formal closing paragraph.",
+      "4. Set 'closing' to a brief formal closing line and 'signOff' to 'Sincerely,\\nRavi Dubey'.",
+      "5. Do NOT invent company flattery, product praise, personal referrals, or prior conversations unless explicitly provided in USER NOTES.",
+      "6. Include valid supporting 'factIds'.",
+    ].join("\n");
+  }
+
+  return TASK_INSTRUCTIONS.cover_letter;
+}
+
 export function buildWorkbenchPrompt(
   careerContext: string,
   req: WorkbenchRequest,
   fetchedUrlText?: string,
 ): { systemInstruction: string; userPrompt: string } {
+  const taskInstruction =
+    req.task === "cover_letter"
+      ? getCoverLetterInstruction(req.coverLetterFormat)
+      : TASK_INSTRUCTIONS[req.task];
+
   const systemInstruction = [
     SHARED_WORKBENCH_SYSTEM,
     "",
-    TASK_INSTRUCTIONS[req.task],
+    taskInstruction,
     "",
     careerContext,
   ].join("\n");
