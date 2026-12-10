@@ -138,19 +138,21 @@ export function AndroidPhoneFrame({
             >
               {screens && screens.length > 0 ? (
                 <>
-                  {!isCurrentScreenLoaded ? (
-                    <div
-                      className="absolute inset-0 z-10 flex flex-col items-center justify-center overflow-hidden bg-[#0c0d0e] transition-opacity duration-200"
-                      style={{
-                        borderRadius: phoneFrontLayout.screen.borderRadius,
-                      }}
-                    >
-                      <div className="size-6 animate-spin rounded-full border-2 border-white/20 border-t-white/80" />
-                      <span className="mt-2 font-mono text-[10px] tracking-wider uppercase text-white/60">
-                        Loading
-                      </span>
-                    </div>
-                  ) : null}
+                  <div
+                    aria-hidden={isCurrentScreenLoaded || undefined}
+                    className={cn(
+                      "pointer-events-none absolute inset-0 z-0 flex flex-col items-center justify-center overflow-hidden bg-[#0c0d0e] transition-opacity duration-200",
+                      isCurrentScreenLoaded ? "opacity-0" : "opacity-100",
+                    )}
+                    style={{
+                      borderRadius: phoneFrontLayout.screen.borderRadius,
+                    }}
+                  >
+                    <div className="size-6 animate-spin rounded-full border-2 border-white/20 border-t-white/80" />
+                    <span className="mt-2 font-mono text-[10px] tracking-wider uppercase text-white/60">
+                      Loading
+                    </span>
+                  </div>
                   {screens.map((src, index) => {
                     const isActive = index === activeScreenIndex;
                     const isLoaded = Boolean(loadedScreens[src]);
@@ -162,6 +164,8 @@ export function AndroidPhoneFrame({
                         fill
                         sizes={sizes}
                         quality={95}
+                        loading={isActive ? "eager" : "lazy"}
+                        decoding="sync"
                         className={cn(
                           "object-fill transition-opacity duration-200 ease-out",
                           isActive && isLoaded
@@ -169,6 +173,20 @@ export function AndroidPhoneFrame({
                             : "opacity-0 pointer-events-none z-0",
                         )}
                         priority={priority && index === 0}
+                        ref={(img) => {
+                          if (
+                            img &&
+                            img.complete &&
+                            img.naturalWidth > 0 &&
+                            !isLoaded
+                          ) {
+                            queueMicrotask(() => {
+                              setLoadedScreens((prev) =>
+                                prev[src] ? prev : { ...prev, [src]: true },
+                              );
+                            });
+                          }
+                        }}
                         onLoad={() =>
                           setLoadedScreens((prev) => ({ ...prev, [src]: true }))
                         }
