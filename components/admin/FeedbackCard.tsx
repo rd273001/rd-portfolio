@@ -468,8 +468,8 @@ function EditFeedbackModal({
                   "focus-within:border-foreground focus-within:bg-surface",
                   isSaving && "opacity-50",
                   errors.quote
-                    ? "border-amber-600/60 focus-within:border-amber-600"
-                    : "border-border hover:border-foreground/25",
+                    ? "border-amber-600/60 focus-within:border-amber-600!"
+                    : "border-border hover:border-foreground/25 focus-within:border-foreground!",
                 )}
               >
                 <textarea

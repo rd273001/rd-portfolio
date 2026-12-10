@@ -138,13 +138,13 @@ export function textareaWrapperClassName(
       ? cn(
           "border-background/25 bg-background/10",
           "hover:border-background/40",
-          "focus-within:border-background focus-within:bg-background/15",
+          "focus-within:border-background! focus-within:bg-background/15",
           invalid && "border-background/60",
         )
       : cn(
           "border-border bg-background/50",
           "hover:border-foreground/25",
-          "focus-within:border-foreground focus-within:bg-surface",
+          "focus-within:border-foreground! focus-within:bg-surface",
           invalid && "border-foreground/60",
         ),
   );
