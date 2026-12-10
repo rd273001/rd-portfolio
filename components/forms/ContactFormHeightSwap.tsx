@@ -74,7 +74,7 @@ export function ContactFormHeightSwap({
   return (
     <div
       className={cn(
-        "overflow-hidden transition-[height] duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
+        "-mx-0.5 overflow-hidden px-0.5 transition-[height] duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none",
         className,
       )}
       style={height !== undefined ? { height } : undefined}

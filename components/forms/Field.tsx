@@ -125,3 +125,38 @@ export const honeypotClassName =
 /** Inquiry + feedback message fields: min ~5 lines, cap vertical resize, scroll inside. */
 export const messageTextareaClassName =
   "min-h-32 max-h-64 resize-y overflow-y-auto py-3";
+
+export function textareaWrapperClassName(
+  invalid?: boolean,
+  tone: ContactFormTone = "light",
+) {
+  const onDark = tone === "on-dark";
+
+  return cn(
+    "overflow-hidden rounded-xl border transition-[border-color,background-color] duration-150",
+    onDark
+      ? cn(
+          "border-background/25 bg-background/10",
+          "hover:border-background/40",
+          "focus-within:border-background! focus-within:bg-background/15",
+          invalid && "border-background/60",
+        )
+      : cn(
+          "border-border bg-background/50",
+          "hover:border-foreground/25",
+          "focus-within:border-foreground! focus-within:bg-surface",
+          invalid && "border-foreground/60",
+        ),
+  );
+}
+
+export function textareaInnerClassName(tone: ContactFormTone = "light") {
+  const onDark = tone === "on-dark";
+
+  return cn(
+    "block w-full appearance-none border-0 bg-transparent px-3.5 text-base outline-none focus:outline-none",
+    onDark
+      ? "text-background placeholder:text-background/60"
+      : "text-foreground placeholder:text-muted/70",
+  );
+}

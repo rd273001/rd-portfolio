@@ -13,6 +13,8 @@ import {
   fieldDescribedBy,
   honeypotClassName,
   messageTextareaClassName,
+  textareaInnerClassName,
+  textareaWrapperClassName,
 } from "./Field";
 import {
   ContactFormShell,
@@ -285,26 +287,28 @@ export function FeedbackForm({
       </Field>
 
       <Field id="feedback-message" label="Feedback" error={fieldErrors.message}>
-        <textarea
-          id="feedback-message"
-          name="message"
-          required
-          rows={5}
-          maxLength={FIELD_LIMITS.message}
-          value={draft.message}
-          onChange={(event) => updateField("message", event.target.value)}
-          placeholder="What was it like working together, or what stood out in my engineering work?"
-          aria-invalid={fieldErrors.message ? true : undefined}
-          aria-describedby={fieldDescribedBy(
-            "feedback-message",
-            undefined,
-            fieldErrors.message,
-          )}
-          className={cn(
-            controlClassName(Boolean(fieldErrors.message)),
-            messageTextareaClassName,
-          )}
-        />
+        <div className={textareaWrapperClassName(Boolean(fieldErrors.message))}>
+          <textarea
+            id="feedback-message"
+            name="message"
+            required
+            rows={5}
+            maxLength={FIELD_LIMITS.message}
+            value={draft.message}
+            onChange={(event) => updateField("message", event.target.value)}
+            placeholder="What was it like working together, or what stood out in my engineering work?"
+            aria-invalid={fieldErrors.message ? true : undefined}
+            aria-describedby={fieldDescribedBy(
+              "feedback-message",
+              undefined,
+              fieldErrors.message,
+            )}
+            className={cn(
+              textareaInnerClassName(),
+              messageTextareaClassName,
+            )}
+          />
+        </div>
       </Field>
 
       <div className={honeypotClassName} aria-hidden="true">

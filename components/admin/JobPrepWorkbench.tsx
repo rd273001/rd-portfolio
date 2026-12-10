@@ -90,7 +90,32 @@ const TASK_TABS: { id: WorkbenchTask; label: string; cta: string }[] = [
 ];
 
 const inputClass =
-  "mt-1.5 w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted/70 focus:border-foreground/40 focus:outline-none focus:ring-2 focus:ring-foreground/15";
+  "mt-1.5 w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted/70 transition-[border-color] duration-150 focus:border-foreground/55 focus:outline-none";
+
+function RoundedTextarea({
+  className,
+  wrapperClassName,
+  ...props
+}: React.TextareaHTMLAttributes<HTMLTextAreaElement> & {
+  wrapperClassName?: string;
+}) {
+  return (
+    <div
+      className={cn(
+        "mt-1.5 overflow-clip rounded-xl border border-border bg-background transition-[border-color] duration-150 focus-within:border-foreground/55",
+        wrapperClassName,
+      )}
+    >
+      <textarea
+        {...props}
+        className={cn(
+          "block w-full resize-y border-0 bg-transparent px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted/70 focus:outline-none",
+          className,
+        )}
+      />
+    </div>
+  );
+}
 
 function CopyButton({ text, label = "Copy" }: { text: string; label?: string }) {
   const [copied, setCopied] = useState(false);
@@ -812,12 +837,11 @@ export function JobPrepWorkbench({
         <div className="mt-4">
           <label className="block text-xs font-medium text-muted">
             Job Description (paste complete JD text — or add screenshots below)
-            <textarea
+            <RoundedTextarea
               rows={5}
               value={jdText}
               onChange={(e) => setJdText(e.target.value)}
               placeholder="Paste full job description, responsibilities, required skills, and experience criteria..."
-              className={inputClass}
             />
           </label>
         </div>
@@ -941,22 +965,20 @@ export function JobPrepWorkbench({
             <div className="space-y-3">
               <label className="block text-xs text-muted">
                 Application Questions (include character limits if any)
-                <textarea
+                <RoundedTextarea
                   rows={4}
                   value={applicationQuestions}
                   onChange={(e) => setApplicationQuestions(e.target.value)}
                   placeholder="1. Why do you want to join? (Max 300 chars)&#10;2. Describe a production app you built."
-                  className={inputClass}
                 />
               </label>
               <label className="block text-xs text-muted">
                 Application Instructions / Required Documents
-                <textarea
+                <RoundedTextarea
                   rows={3}
                   value={applicationInstructions}
                   onChange={(e) => setApplicationInstructions(e.target.value)}
                   placeholder="Attach updated resume, cover letter PDF, latest compensation letter..."
-                  className={inputClass}
                 />
               </label>
             </div>
@@ -1004,22 +1026,20 @@ export function JobPrepWorkbench({
             <div className="space-y-3">
               <label className="block text-xs text-muted">
                 Optional Custom Resume Text / LaTeX snippet (to compare)
-                <textarea
+                <RoundedTextarea
                   rows={3}
                   value={customResumeText}
                   onChange={(e) => setCustomResumeText(e.target.value)}
                   placeholder="Optional: paste text from another resume draft to compare against the JD..."
-                  className={inputClass}
                 />
               </label>
               <label className="block text-xs text-muted">
                 Tailoring Instructions &amp; Context (project swaps, focus, referral)
-                <textarea
+                <RoundedTextarea
                   rows={2}
                   value={userNotes}
                   onChange={(e) => setUserNotes(e.target.value)}
                   placeholder="Optional: e.g. Swap RentPeCar in for Certificate Generator; emphasize Next.js + Supabase..."
-                  className={inputClass}
                 />
               </label>
               <div className="grid grid-cols-2 gap-2 border-t border-border/70 pt-3">
@@ -1348,14 +1368,15 @@ export function JobPrepWorkbench({
                       <p className="font-mono text-[10px] uppercase text-muted">
                         Proposed / Editable
                       </p>
-                      <textarea
+                      <RoundedTextarea
                         rows={4}
                         value={customSummary}
                         onChange={(e) => {
                           setCustomSummary(e.target.value);
                           setSummaryDecision("custom");
                         }}
-                        className="mt-1 w-full rounded-lg border border-border bg-surface p-2 text-xs"
+                        wrapperClassName="mt-1 rounded-lg bg-surface"
+                        className="p-2 text-xs"
                       />
                     </div>
                   </div>
@@ -1427,7 +1448,7 @@ export function JobPrepWorkbench({
                           <p className="mt-2 text-muted line-through">
                             {change.original}
                           </p>
-                          <textarea
+                          <RoundedTextarea
                             rows={2}
                             value={dec.text}
                             onChange={(e) =>
@@ -1439,7 +1460,8 @@ export function JobPrepWorkbench({
                                 },
                               }))
                             }
-                            className="mt-2 w-full rounded-lg border border-border bg-surface p-2 text-xs text-foreground"
+                            wrapperClassName="mt-2 rounded-lg bg-surface"
+                            className="p-2 text-xs"
                           />
                           <p className="mt-1.5 text-muted">
                             <strong>Why:</strong> {change.reason}{" "}
@@ -1698,7 +1720,7 @@ export function JobPrepWorkbench({
                   </label>
                   <label className="block text-xs font-medium text-muted">
                     Body
-                    <textarea
+                    <RoundedTextarea
                       rows={9}
                       value={editableCoverLetter.body}
                       onChange={(e) =>
@@ -1706,7 +1728,6 @@ export function JobPrepWorkbench({
                           prev ? { ...prev, body: e.target.value } : prev,
                         )
                       }
-                      className={inputClass}
                     />
                   </label>
                   <div className="grid gap-3 sm:grid-cols-2">
@@ -1827,7 +1848,7 @@ export function JobPrepWorkbench({
                                 <CopyButton text={val} />
                               </div>
                             </div>
-                            <textarea
+                            <RoundedTextarea
                               rows={3}
                               value={val}
                               onChange={(e) =>
@@ -1836,7 +1857,8 @@ export function JobPrepWorkbench({
                                   [idx]: e.target.value,
                                 }))
                               }
-                              className="mt-2 w-full rounded-xl border border-border bg-surface p-2.5 text-sm text-foreground"
+                              wrapperClassName="mt-2 bg-surface"
+                              className="p-2.5 text-sm"
                             />
                             <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2">
                               <span className="text-muted">{item.note}</span>

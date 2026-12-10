@@ -16,6 +16,8 @@ import {
   fieldDescribedBy,
   honeypotClassName,
   messageTextareaClassName,
+  textareaInnerClassName,
+  textareaWrapperClassName,
 } from "./Field";
 import {
   ContactFormShell,
@@ -242,26 +244,28 @@ export function InquiryForm({
         error={fieldErrors.message}
         tone={tone}
       >
-        <textarea
-          id="inquiry-message"
-          name="message"
-          required
-          rows={5}
-          maxLength={FIELD_LIMITS.message}
-          value={draft.message}
-          onChange={(event) => updateField("message", event.target.value)}
-          placeholder="Tell me about your team, role, or project..."
-          aria-invalid={fieldErrors.message ? true : undefined}
-          aria-describedby={fieldDescribedBy(
-            "inquiry-message",
-            undefined,
-            fieldErrors.message,
-          )}
-          className={cn(
-            controlClassName(Boolean(fieldErrors.message), tone),
-            messageTextareaClassName,
-          )}
-        />
+        <div className={textareaWrapperClassName(Boolean(fieldErrors.message), tone)}>
+          <textarea
+            id="inquiry-message"
+            name="message"
+            required
+            rows={5}
+            maxLength={FIELD_LIMITS.message}
+            value={draft.message}
+            onChange={(event) => updateField("message", event.target.value)}
+            placeholder="Tell me about your team, role, or project..."
+            aria-invalid={fieldErrors.message ? true : undefined}
+            aria-describedby={fieldDescribedBy(
+              "inquiry-message",
+              undefined,
+              fieldErrors.message,
+            )}
+            className={cn(
+              textareaInnerClassName(tone),
+              messageTextareaClassName,
+            )}
+          />
+        </div>
       </Field>
 
       <div className={honeypotClassName} aria-hidden="true">
