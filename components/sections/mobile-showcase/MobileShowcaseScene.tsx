@@ -609,7 +609,7 @@ function ScreenTexture({
     const requestId = requestIdRef.current + 1;
     requestIdRef.current = requestId;
 
-    const apply = (map: Texture) => {
+    const apply = (map: Texture, isRealTexture: boolean) => {
       if (requestId !== requestIdRef.current) {
         return;
       }
@@ -617,7 +617,7 @@ function ScreenTexture({
       applyScreenMap(root, map);
       invalidate();
 
-      if (!readyRef.current) {
+      if (isRealTexture && !readyRef.current) {
         readyRef.current = true;
         onTextureReady();
       }
@@ -625,19 +625,19 @@ function ScreenTexture({
 
     const cached = screenMapCache.get(src);
     if (cached) {
-      apply(cached);
+      apply(cached, true);
       return;
     }
 
     // Immediately show the loading placeholder so it never stays stuck on the old screen
-    apply(getLoadingScreenTexture());
+    apply(getLoadingScreenTexture(), false);
 
     let cancelled = false;
     void loadScreenTexture(src, maxAnisotropy).then((nextMap) => {
       if (cancelled || requestId !== requestIdRef.current || !nextMap) {
         return;
       }
-      apply(nextMap);
+      apply(nextMap, true);
     });
 
     return () => {
