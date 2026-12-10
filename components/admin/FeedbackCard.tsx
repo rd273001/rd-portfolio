@@ -462,32 +462,36 @@ function EditFeedbackModal({
                   {quote.length}/{FIELD_LIMITS.message}
                 </span>
               </div>
-              <textarea
-                id="edit-feedback-quote"
-                rows={5}
-                value={quote}
-                disabled={isSaving}
-                placeholder="Testimonial or feedback quote..."
-                onChange={(e) => {
-                  setQuote(e.target.value);
-                  if (errors.quote) {
-                    setErrors((prev) => ({ ...prev, quote: undefined }));
-                  }
-                }}
-                maxLength={FIELD_LIMITS.message}
-                aria-invalid={Boolean(errors.quote)}
-                aria-describedby={
-                  errors.quote ? "edit-feedback-quote-error" : undefined
-                }
+              <div
                 className={cn(
-                  "min-h-28 max-h-56 w-full resize-y appearance-none rounded-xl border px-3.5 py-2.5 text-sm leading-relaxed",
-                  "bg-background/50 text-foreground outline-none transition-[border-color,background-color] duration-150",
-                  "focus:border-foreground focus:bg-surface disabled:opacity-50",
+                  "overflow-hidden rounded-xl border bg-background/50 transition-[border-color,background-color] duration-150",
+                  "focus-within:border-foreground focus-within:bg-surface",
+                  isSaving && "opacity-50",
                   errors.quote
-                    ? "border-amber-600/60 focus:border-amber-600"
+                    ? "border-amber-600/60 focus-within:border-amber-600"
                     : "border-border hover:border-foreground/25",
                 )}
-              />
+              >
+                <textarea
+                  id="edit-feedback-quote"
+                  rows={5}
+                  value={quote}
+                  disabled={isSaving}
+                  placeholder="Testimonial or feedback quote..."
+                  onChange={(e) => {
+                    setQuote(e.target.value);
+                    if (errors.quote) {
+                      setErrors((prev) => ({ ...prev, quote: undefined }));
+                    }
+                  }}
+                  maxLength={FIELD_LIMITS.message}
+                  aria-invalid={Boolean(errors.quote)}
+                  aria-describedby={
+                    errors.quote ? "edit-feedback-quote-error" : undefined
+                  }
+                  className="block min-h-28 max-h-56 w-full resize-y appearance-none border-0 bg-transparent px-3.5 py-2.5 text-sm leading-relaxed text-foreground outline-none"
+                />
+              </div>
               {errors.quote ? (
                 <p
                   id="edit-feedback-quote-error"
