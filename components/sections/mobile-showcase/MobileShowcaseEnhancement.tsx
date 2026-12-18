@@ -5,6 +5,7 @@ import {
   Component,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useReducer,
   useRef,
@@ -14,6 +15,7 @@ import {
 
 import { Button } from "@/components/primitives";
 import { cn } from "@/lib/cn";
+import { useIsHydrated, useMediaQuery } from "@/lib/hooks/useMediaQuery";
 import { site } from "@/content/site";
 import {
   MobileProjectPhone,
@@ -44,16 +46,6 @@ type ShowcaseState = {
 type ShowcaseAction =
   | { type: "select-project"; projectIndex: number }
   | { type: "select-screen"; screenIndex: number };
-
-type SceneCapabilities = {
-  evaluated: boolean;
-  motionAllowed: boolean;
-  desktopLayout: boolean;
-  finePointer: boolean;
-  webglSupported: boolean;
-  dataSaver: boolean;
-  lowMemory: boolean;
-};
 
 type NavigatorHints = Navigator & {
   deviceMemory?: number;
@@ -326,15 +318,22 @@ export function MobileShowcaseEnhancement({
   const [desktopIdleReady, setDesktopIdleReady] = useState(false);
   const [sceneFailed, setSceneFailed] = useState(false);
   const [sceneReady, setSceneReady] = useState(false);
-  const [capabilities, setCapabilities] = useState<SceneCapabilities>({
-    evaluated: false,
-    motionAllowed: false,
-    desktopLayout: false,
-    finePointer: false,
-    webglSupported: false,
-    dataSaver: false,
-    lowMemory: false,
-  });
+  const hydrated = useIsHydrated();
+  const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)", false);
+  const desktopLayout = useMediaQuery("(min-width: 1024px)", false);
+  const finePointer = useMediaQuery(
+    "(hover: hover) and (pointer: fine)",
+    false,
+  );
+  const motionAllowed = !reducedMotion;
+  const webglSupported = hydrated ? detectWebGLSupport() : false;
+  const navHints = useMemo(
+    () =>
+      hydrated
+        ? getNavigatorHints()
+        : { dataSaver: false, lowMemory: false },
+    [hydrated],
+  );
 
   useEffect(() => {
     const root = rootRef.current;
@@ -370,65 +369,29 @@ export function MobileShowcaseEnhancement({
     };
   }, []);
 
-  useEffect(() => {
-    const motionQuery = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    );
-    /** Side-by-side copy + phone only at `lg`. */
-    const desktopQuery = window.matchMedia("(min-width: 1024px)");
-    /** Resized desktop still has a mouse — keep compact chips + 3D in the stacked panel. */
-    const finePointerQuery = window.matchMedia(
-      "(hover: hover) and (pointer: fine)",
-    );
-
-    const updateCapabilities = () => {
-      const hints = getNavigatorHints();
-
-      setCapabilities({
-        evaluated: true,
-        motionAllowed: !motionQuery.matches,
-        desktopLayout: desktopQuery.matches,
-        finePointer: finePointerQuery.matches,
-        webglSupported: detectWebGLSupport(),
-        dataSaver: hints.dataSaver,
-        lowMemory: hints.lowMemory,
-      });
-    };
-
-    updateCapabilities();
-    motionQuery.addEventListener("change", updateCapabilities);
-    desktopQuery.addEventListener("change", updateCapabilities);
-    finePointerQuery.addEventListener("change", updateCapabilities);
-
-    return () => {
-      motionQuery.removeEventListener("change", updateCapabilities);
-      desktopQuery.removeEventListener("change", updateCapabilities);
-      finePointerQuery.removeEventListener("change", updateCapabilities);
-    };
-  }, []);
-
   const mobile3DRequested = site.features.mobile3DShowcase;
   const mobileCapable =
-    capabilities.webglSupported &&
-    capabilities.motionAllowed &&
-    !capabilities.dataSaver &&
-    !capabilities.lowMemory &&
+    hydrated &&
+    webglSupported &&
+    motionAllowed &&
+    !navHints.dataSaver &&
+    !navHints.lowMemory &&
     isMobileWebGLViable();
   const mobile3DEligible =
-    capabilities.evaluated &&
+    hydrated &&
     mobile3DRequested &&
-    !capabilities.desktopLayout &&
+    !desktopLayout &&
     mobileCapable &&
     !sceneFailed;
   /** Wide layout or resized desktop (mouse): WebGL. Real phones stay on 2D unless the flag is on. */
   const preferWebGLShowcase =
-    capabilities.evaluated &&
-    capabilities.motionAllowed &&
-    capabilities.webglSupported &&
-    !capabilities.dataSaver &&
-    !capabilities.lowMemory &&
+    hydrated &&
+    motionAllowed &&
+    webglSupported &&
+    !navHints.dataSaver &&
+    !navHints.lowMemory &&
     !sceneFailed &&
-    (capabilities.desktopLayout || capabilities.finePointer);
+    (desktopLayout || finePointer);
 
   useEffect(() => {
     if (!preferWebGLShowcase || desktopIdleReady) {
@@ -585,16 +548,16 @@ export function MobileShowcaseEnhancement({
     activeProject?.screenshots[state.screenIndex] ??
     activeProject?.screenshots[0];
   const screenCount = activeProject?.screenshots.length ?? 0;
-  /** Until matchMedia runs, prefer compact pills (avoids a stretch flash on desktop). */
-  const compactChips = !capabilities.evaluated || capabilities.finePointer;
+  /** Until hydrated, prefer compact pills (avoids a stretch flash on desktop). */
+  const compactChips = !hydrated || finePointer;
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     updateProjectIndicator();
     const timer = setTimeout(() => setProjectTransitionReady(true), 60);
     return () => clearTimeout(timer);
   }, [updateProjectIndicator, state.projectIndex]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     updateScreenIndicator();
     const timer = setTimeout(() => setScreenTransitionReady(true), 60);
     return () => clearTimeout(timer);
@@ -675,7 +638,7 @@ export function MobileShowcaseEnhancement({
                 aria-hidden="true"
                 className={cn(
                   "pointer-events-none absolute top-0 left-0 rounded-full bg-background shadow-sm",
-                  projectTransitionReady && capabilities.motionAllowed
+                  projectTransitionReady && motionAllowed
                     ? "transition-[transform,width,height,opacity] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
                     : "transition-none",
                 )}
@@ -763,7 +726,7 @@ export function MobileShowcaseEnhancement({
                       aria-hidden="true"
                       className={cn(
                         "pointer-events-none absolute top-0 left-0 rounded-full border border-background/55 bg-background/30 shadow-[0_0_12px_-2px_rgba(255,255,255,0.18)]",
-                        screenTransitionReady && capabilities.motionAllowed
+                        screenTransitionReady && motionAllowed
                           ? "transition-[transform,width,height,opacity] duration-250 ease-[cubic-bezier(0.16,1,0.3,1)]"
                           : "transition-none",
                       )}
@@ -840,45 +803,53 @@ export function MobileShowcaseEnhancement({
         </div>
 
         <div
-          className={`relative overflow-hidden border-t border-background/15 bg-[#050505] p-8 sm:p-10 lg:border-l lg:border-t-0 lg:p-10 ${preferWebGLShowcase || capabilities.desktopLayout
+          className={`relative overflow-hidden border-t border-background/15 bg-[#050505] p-8 sm:p-10 lg:border-l lg:border-t-0 lg:p-10 ${preferWebGLShowcase || desktopLayout
             ? "min-h-176"
             : "min-h-144 lg:min-h-176"
             }`}
         >
-          <div
-            className={
-              preferWebGLShowcase || mobile3DEligible ? "hidden" : "lg:hidden"
-            }
-          >
-            <MobileProjectPhone
-              project={activeProject}
-              screenshotIndex={state.screenIndex}
-            />
-          </div>
-
-          <div
-            aria-hidden="true"
-            className={`pointer-events-none absolute inset-0 z-10 flex items-center justify-center transition-opacity duration-500 ${preferWebGLShowcase || mobile3DEligible
-              ? "flex"
-              : "hidden lg:flex"
-              } ${sceneReady ? "opacity-0" : "opacity-100"}`}
-          >
-            {mobile3DEligible ? (
+          {/* Before hydration, keep CSS-responsive slots mounted; once hydrated, unmount the hidden slot to avoid duplicate image downloads. */}
+          {!hydrated || (!preferWebGLShowcase && !mobile3DEligible && !desktopLayout) ? (
+            <div
+              className={
+                preferWebGLShowcase || mobile3DEligible ? "hidden" : "lg:hidden"
+              }
+            >
               <MobileProjectPhone
                 project={activeProject}
                 screenshotIndex={state.screenIndex}
+                eagerActive={isNearViewport}
               />
-            ) : (
-              <div className="flex h-full w-full items-center justify-center p-8">
-                <div className={showcaseStageClassName}>
-                  <ProductPhonePlaceholder
-                    project={activeProject}
-                    screenshotIndex={state.screenIndex}
-                  />
+            </div>
+          ) : null}
+
+          {!hydrated || preferWebGLShowcase || mobile3DEligible || desktopLayout ? (
+            <div
+              aria-hidden="true"
+              className={`pointer-events-none absolute inset-0 z-10 flex items-center justify-center transition-opacity duration-500 ${preferWebGLShowcase || mobile3DEligible
+                ? "flex"
+                : "hidden lg:flex"
+                } ${sceneReady ? "opacity-0" : "opacity-100"}`}
+            >
+              {mobile3DEligible ? (
+                <MobileProjectPhone
+                  project={activeProject}
+                  screenshotIndex={state.screenIndex}
+                  eagerActive={isNearViewport}
+                />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center p-8">
+                  <div className={showcaseStageClassName}>
+                    <ProductPhonePlaceholder
+                      project={activeProject}
+                      screenshotIndex={state.screenIndex}
+                      eagerActive={isNearViewport}
+                    />
+                  </div>
                 </div>
-              </div>
-            )}
-          </div>
+              )}
+            </div>
+          ) : null}
 
           {canRenderScene ? (
             <>
@@ -887,7 +858,7 @@ export function MobileShowcaseEnhancement({
                   ? "flex"
                   : "hidden lg:flex"
                   } ${sceneReady
-                    ? capabilities.finePointer
+                    ? finePointer
                       ? "pointer-events-auto opacity-100"
                       : "pointer-events-none opacity-100"
                     : "pointer-events-none opacity-0"
@@ -895,7 +866,7 @@ export function MobileShowcaseEnhancement({
                 aria-hidden={!sceneReady}
               >
                 <div
-                  className={`relative mx-auto h-full w-full max-w-154 ${capabilities.finePointer
+                  className={`relative mx-auto h-full w-full max-w-154 ${finePointer
                     ? sceneReady
                       ? "pointer-events-auto"
                       : "pointer-events-none"
@@ -906,14 +877,14 @@ export function MobileShowcaseEnhancement({
                     <MobileShowcaseScene
                       screenshot={activeScreenshot}
                       allScreenshots={allScreenshots}
-                      enableDrag={capabilities.finePointer}
+                      enableDrag={finePointer}
                       idleMotion={false}
                       isVisible={isInViewport}
                       performanceProfile={
                         mobile3DEligible ? "mobile" : "desktop"
                       }
                       playIntro={
-                        sceneReady && isInViewport && capabilities.finePointer
+                        sceneReady && isInViewport && finePointer
                       }
                       onContextLost={handleContextLost}
                       onReady={handleSceneReady}
@@ -921,7 +892,7 @@ export function MobileShowcaseEnhancement({
                   </SceneErrorBoundary>
                 </div>
               </div>
-              {sceneReady && capabilities.finePointer ? (
+              {sceneReady && finePointer ? (
                 <p className="pointer-events-none absolute bottom-5 left-5 right-5 z-20 text-center text-xs text-background/55">
                   Drag to rotate the Android device.
                 </p>

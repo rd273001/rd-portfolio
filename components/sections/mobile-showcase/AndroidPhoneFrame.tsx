@@ -24,6 +24,7 @@ type AndroidPhoneFrameProps = {
   size?: "panel" | "stack";
   sizes?: string;
   priority?: boolean;
+  eagerActive?: boolean;
   className?: string;
   frameShadow?: string;
 };
@@ -42,6 +43,7 @@ export function AndroidPhoneFrame({
   size = "stack",
   sizes = "(min-width: 1024px) 280px, 55vw",
   priority = false,
+  eagerActive = true,
   className,
   frameShadow,
 }: AndroidPhoneFrameProps) {
@@ -164,7 +166,13 @@ export function AndroidPhoneFrame({
                         fill
                         sizes={sizes}
                         quality={95}
-                        loading={isActive ? "eager" : "lazy"}
+                        loading={
+                          priority && index === 0
+                            ? undefined
+                            : isActive && eagerActive
+                              ? "eager"
+                              : "lazy"
+                        }
                         decoding="sync"
                         className={cn(
                           "object-fill transition-opacity duration-200 ease-out",

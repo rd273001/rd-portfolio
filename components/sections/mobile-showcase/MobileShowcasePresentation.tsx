@@ -79,10 +79,12 @@ export function ProductPhonePlaceholder({
   project,
   screenshotIndex = 0,
   frameShadow,
+  eagerActive,
 }: {
   project: MobileShowcaseProject;
   screenshotIndex?: number;
   frameShadow?: string;
+  eagerActive?: boolean;
 }) {
   return (
     <AndroidPhoneFrame
@@ -91,6 +93,7 @@ export function ProductPhonePlaceholder({
       alt={`${project.name} app screen`}
       size="panel"
       sizes="40vw"
+      eagerActive={eagerActive}
       frameShadow={frameShadow}
     />
   );
@@ -101,10 +104,12 @@ export function MobileProjectPhone({
   project,
   screenshotIndex = 0,
   frameShadow = SHOWCASE_PHONE_LIGHT_SHADOW,
+  eagerActive,
 }: {
   project: MobileShowcaseProject;
   screenshotIndex?: number;
   frameShadow?: string;
+  eagerActive?: boolean;
 }) {
   return (
     <AndroidPhoneFrame
@@ -113,6 +118,7 @@ export function MobileProjectPhone({
       alt={`${project.name} production app screen`}
       size="stack"
       sizes="(min-width: 1024px) 272px, (min-width: 640px) 40vw, 80vw"
+      eagerActive={eagerActive}
       frameShadow={frameShadow}
     />
   );
