@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  useCallback,
   useEffect,
   useId,
   useRef,
@@ -9,6 +10,7 @@ import {
 } from "react";
 
 import { cn } from "@/lib/cn";
+import { usePresencePhase } from "@/lib/hooks/usePresencePhase";
 
 import type { ContactFormTone } from "./contactFormTone";
 import { controlClassName } from "./Field";
@@ -79,10 +81,14 @@ export function CustomSelect({
 }: CustomSelectProps) {
   const listboxId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
-  const [open, setOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
-  const [entered, setEntered] = useState(false);
-  const [settled, setSettled] = useState(false);
+  const {
+    isOpen: open,
+    isMounted: mounted,
+    isEntered: entered,
+    isSettled: settled,
+    open: openPresence,
+    close: closePresence,
+  } = usePresencePhase({ durationMs: MENU_MS });
   const [activeIndex, setActiveIndex] = useState(-1);
   const onDark = tone === "on-dark";
   const isInvalid = invalid === true;
@@ -91,68 +97,21 @@ export function CustomSelect({
   const label = selected?.label ?? placeholder;
   const showPlaceholder = !value;
 
-  function closeMenu() {
-    setOpen(false);
-    setEntered(false);
-    setSettled(false);
+  const closeMenu = useCallback(() => {
+    closePresence();
     setActiveIndex(-1);
-  }
+  }, [closePresence]);
 
   function openMenu() {
     const start = value
       ? Math.max(
-          0,
-          options.findIndex((option) => option.id === value),
-        )
+        0,
+        options.findIndex((option) => option.id === value),
+      )
       : 0;
     setActiveIndex(start);
-    setOpen(true);
-    setMounted(true);
+    openPresence();
   }
-
-  useEffect(() => {
-    if (!open || !mounted) {
-      return;
-    }
-
-    let outer = 0;
-    let inner = 0;
-
-    outer = window.requestAnimationFrame(() => {
-      inner = window.requestAnimationFrame(() => {
-        setEntered(true);
-      });
-    });
-
-    return () => {
-      window.cancelAnimationFrame(outer);
-      window.cancelAnimationFrame(inner);
-    };
-  }, [open, mounted]);
-
-  useEffect(() => {
-    if (!entered) {
-      return;
-    }
-
-    const timeout = window.setTimeout(() => {
-      setSettled(true);
-    }, MENU_MS);
-
-    return () => window.clearTimeout(timeout);
-  }, [entered]);
-
-  useEffect(() => {
-    if (open || !mounted) {
-      return;
-    }
-
-    const timeout = window.setTimeout(() => {
-      setMounted(false);
-    }, MENU_MS);
-
-    return () => window.clearTimeout(timeout);
-  }, [open, mounted]);
 
   useEffect(() => {
     if (!open) {
@@ -167,7 +126,7 @@ export function CustomSelect({
 
     document.addEventListener("mousedown", onPointerDown);
     return () => document.removeEventListener("mousedown", onPointerDown);
-  }, [open]);
+  }, [open, closeMenu]);
 
   function selectIndex(index: number) {
     const option = options[index];
@@ -251,7 +210,7 @@ export function CustomSelect({
           controlClassName(invalid, tone),
           "flex items-center justify-between gap-3 pr-3 text-left",
           showPlaceholder &&
-            (onDark ? "text-background/65" : "text-muted"),
+          (onDark ? "text-background/65" : "text-muted"),
           triggerClassName,
         )}
       >
@@ -277,7 +236,7 @@ export function CustomSelect({
               className={cn(
                 "relative overflow-hidden rounded-xl border outline-none",
                 onDark
-                  ? "border-background/25 bg-[#3a3a3a] text-background shadow-[0_16px_32px_-6px_rgba(0,0,0,0.55),0_6px_12px_-4px_rgba(0,0,0,0.3)] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
+                  ? "border-background/25 bg-[#3a3a3a] text-background shadow-[0_16px_32px_-6px_rgba(0,0,0,0.55),0_6px_12px_-4px_rgba(0,0,0,0.3)] inset-shadow-[0_1px_0_rgba(255,255,255,0.06)]"
                   : "border-[#d4d4d4] bg-surface text-foreground shadow-[0_10px_20px_-4px_rgba(0,0,0,0.08),0_4px_6px_-2px_rgba(0,0,0,0.04)]",
               )}
             >
@@ -313,16 +272,16 @@ export function CustomSelect({
                         "cursor-pointer rounded-lg px-3 py-2 text-sm leading-5 transition-colors",
                         onDark
                           ? cn(
-                              "text-background/90",
-                              isActive && !isSelected && "bg-[#4a4a4a]",
-                              isSelected &&
-                                "bg-[#505050] font-medium text-background",
-                            )
+                            "text-background/90",
+                            isActive && !isSelected && "bg-[#4a4a4a]",
+                            isSelected &&
+                            "bg-[#505050] font-medium text-background",
+                          )
                           : cn(
-                              "text-foreground",
-                              isActive && !isSelected && "bg-accent/60",
-                              isSelected && "bg-accent font-medium",
-                            ),
+                            "text-foreground",
+                            isActive && !isSelected && "bg-accent/60",
+                            isSelected && "bg-accent font-medium",
+                          ),
                       )}
                     >
                       {option.label}

@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNo
 import { BrandMark } from "@/components/primitives";
 import type { NavigationItem } from "@/content/types";
 import { cn } from "@/lib/cn";
+import { usePresencePhase } from "@/lib/hooks/usePresencePhase";
 import { scrollToHashId } from "@/lib/scroll-to-hash";
 
 type HeaderAction = {
@@ -64,12 +65,14 @@ export function SiteHeader({
   resume = null,
   utilities,
 }: SiteHeaderProps) {
-  const [menuMounted, setMenuMounted] = useState(false);
+  const {
+    isMounted: menuMounted,
+    isEntered: menuEntered,
+    isSettled: menuSettled,
+    open: openMenu,
+    close: closePresence,
+  } = usePresencePhase({ durationMs: 240, respectReducedMotion: true });
   const menuMountedRef = useRef(false);
-  const [menuEntered, setMenuEntered] = useState(false);
-  const [menuSettled, setMenuSettled] = useState(false);
-  const menuCloseTimerRef = useRef<number | null>(null);
-  const menuSettleTimerRef = useRef<number | null>(null);
   const headerRef = useRef<HTMLElement>(null);
   const [headerHidden, setHeaderHidden] = useState(false);
   const [activeSection, setActiveSection] = useState<string>("");
@@ -77,58 +80,12 @@ export function SiteHeader({
   const scrollTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const showUtilities = Boolean(resume) || utilities.length > 0;
 
-  const openMenu = useCallback(() => {
-    if (menuCloseTimerRef.current !== null) {
-      window.clearTimeout(menuCloseTimerRef.current);
-      menuCloseTimerRef.current = null;
-    }
-    if (menuSettleTimerRef.current !== null) {
-      window.clearTimeout(menuSettleTimerRef.current);
-      menuSettleTimerRef.current = null;
-    }
-    setMenuMounted(true);
-    setMenuSettled(false);
-    const reducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    if (reducedMotion) {
-      setMenuEntered(true);
-      setMenuSettled(true);
-      return;
-    }
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        setMenuEntered(true);
-      });
-    });
-    menuSettleTimerRef.current = window.setTimeout(() => {
-      menuSettleTimerRef.current = null;
-      setMenuSettled(true);
-    }, 240);
-  }, []);
-
   const closeMenu = useCallback(() => {
-    if (menuSettleTimerRef.current !== null) {
-      window.clearTimeout(menuSettleTimerRef.current);
-      menuSettleTimerRef.current = null;
-    }
-    setMenuSettled(false);
-    setMenuEntered(false);
     if (headerRef.current?.contains(document.activeElement)) {
       (document.activeElement as HTMLElement)?.blur();
     }
-    const reducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    const delay = reducedMotion ? 0 : 240;
-    if (menuCloseTimerRef.current !== null) {
-      window.clearTimeout(menuCloseTimerRef.current);
-    }
-    menuCloseTimerRef.current = window.setTimeout(() => {
-      menuCloseTimerRef.current = null;
-      setMenuMounted(false);
-    }, delay);
-  }, []);
+    closePresence();
+  }, [closePresence]);
 
   /** Home section links (`/#work`) must land on the section, not only `/`. */
   const onHomeSectionClick = (
@@ -340,17 +297,6 @@ export function SiteHeader({
       window.removeEventListener("keydown", onKeyDown);
     };
   }, [menuMounted, closeMenu]);
-
-  useEffect(() => {
-    return () => {
-      if (menuCloseTimerRef.current !== null) {
-        window.clearTimeout(menuCloseTimerRef.current);
-      }
-      if (menuSettleTimerRef.current !== null) {
-        window.clearTimeout(menuSettleTimerRef.current);
-      }
-    };
-  }, []);
 
   // Below 1024px: keep header sticky and predictable everywhere across the
   // site, but smoothly slide it out of view exclusively while inside the pinned
