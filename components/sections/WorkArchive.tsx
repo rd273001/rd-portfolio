@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useMemo, useState } from "react";
+import { useDeferredValue, useId, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeftIcon,
@@ -27,6 +27,9 @@ const categoryTabLabels: Record<CategoryTab, string> = {
 export function WorkArchive({ projects }: { projects: Project[] }) {
   const [activeTab, setActiveTab] = useState<CategoryTab>("all");
   const [searchQuery, setSearchQuery] = useState("");
+  // Defer list filtering so rapid typing stays responsive on slower devices.
+  const deferredSearchQuery = useDeferredValue(searchQuery);
+  const isSearchStale = searchQuery !== deferredSearchQuery;
   const searchInputId = useId();
 
   const counts = useMemo(() => {
@@ -54,8 +57,8 @@ export function WorkArchive({ projects }: { projects: Project[] }) {
       }
 
       // Search query filter
-      if (!searchQuery.trim()) return true;
-      const q = searchQuery.toLowerCase();
+      if (!deferredSearchQuery.trim()) return true;
+      const q = deferredSearchQuery.toLowerCase();
       const inName = project.name.toLowerCase().includes(q);
       const inSummary = project.summary.toLowerCase().includes(q);
       const inTagline = project.tagline.toLowerCase().includes(q);
@@ -68,7 +71,7 @@ export function WorkArchive({ projects }: { projects: Project[] }) {
 
       return inName || inSummary || inTagline || inTech || inHighlights;
     });
-  }, [projects, activeTab, searchQuery]);
+  }, [projects, activeTab, deferredSearchQuery]);
 
   return (
     <section className="py-14 sm:py-20">
@@ -79,7 +82,8 @@ export function WorkArchive({ projects }: { projects: Project[] }) {
             href="/#work"
             className="group inline-flex items-center gap-2 rounded-md text-sm font-medium text-muted underline decoration-border underline-offset-4 transition-colors hover:text-foreground active:text-foreground focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-4 focus-visible:ring-offset-background"
           >
-            <ArrowLeftIcon className="size-3.5 shrink-0 transition-transform duration-150 ease-out [@media(hover:hover)]:group-hover:-translate-x-1 group-active:!-translate-x-2 group-active:duration-100 motion-reduce:transform-none" />
+            {/* Tailwind v4 translate-x-* writes the CSS translate property, not transform. */}
+            <ArrowLeftIcon className="size-3.5 shrink-0 transition-[translate] duration-150 ease-out [@media(hover:hover)]:group-hover:-translate-x-1 group-active:-translate-x-2! group-active:duration-100 motion-reduce:translate-none" />
             <span>Back to Selected Work</span>
           </Link>
         </div>
@@ -103,7 +107,7 @@ export function WorkArchive({ projects }: { projects: Project[] }) {
           <div
             role="tablist"
             aria-label="Project categories"
-            className="flex items-center gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden sm:flex-wrap sm:overflow-visible sm:pb-0"
+            className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden sm:flex-wrap sm:overflow-visible sm:pb-0"
           >
             {(Object.keys(categoryTabLabels) as CategoryTab[]).map((tab) => {
               const count = counts[tab];
@@ -117,8 +121,8 @@ export function WorkArchive({ projects }: { projects: Project[] }) {
                   aria-selected={isActive}
                   onClick={() => setActiveTab(tab)}
                   className={`inline-flex shrink-0 cursor-pointer select-none items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition duration-150 ease-out active:scale-[0.98] will-change-transform ${isActive
-                      ? "bg-foreground text-background active:opacity-90"
-                      : "border border-border bg-surface text-muted hover:border-foreground/20 hover:text-foreground active:border-foreground/30 active:bg-foreground/[0.06]"
+                    ? "bg-foreground text-background active:opacity-90"
+                    : "border border-border bg-surface text-muted hover:border-foreground/20 hover:text-foreground active:border-foreground/30 active:bg-foreground/6"
                     }`}
                 >
                   <span>{categoryTabLabels[tab]}</span>
@@ -181,7 +185,7 @@ export function WorkArchive({ projects }: { projects: Project[] }) {
             Showing {filteredProjects.length} of {projects.length} projects
           </span>
           {searchQuery && (
-            <div className="flex min-w-0 max-w-[60%] items-center justify-end overflow-x-auto whitespace-nowrap font-mono sm:max-w-[70%] [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+            <div className="flex min-w-0 max-w-3/5 items-center justify-end overflow-x-auto whitespace-nowrap font-mono sm:max-w-7/10 scrollbar-none [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
               <span className="shrink-0">Filter: &quot;{searchQuery}&quot;</span>
             </div>
           )}
@@ -208,7 +212,7 @@ export function WorkArchive({ projects }: { projects: Project[] }) {
             </Button>
           </div>
         ) : (
-          <div className="mt-8 space-y-6">
+          <div aria-busy={isSearchStale || undefined} className="mt-8 space-y-6">
             {filteredProjects.map((project) => (
               <ArchiveProjectCard key={project.id} project={project} />
             ))}
@@ -217,6 +221,25 @@ export function WorkArchive({ projects }: { projects: Project[] }) {
       </Container>
     </section>
   );
+}
+
+function getProjectBadgeLabel(project: Project): string {
+  if (project.id === "portfolio") return "Portfolio Website";
+  if (project.kind === "production-app") return "Production App";
+  if (project.kind === "internship") return "Full-time Internship";
+  if (project.kind === "independent-contribution") {
+    return "Independent Contribution";
+  }
+  switch (project.category) {
+    case "fullstack":
+      return "Full-Stack Project";
+    case "mobile":
+      return "Mobile App";
+    case "web":
+      return "Web Application";
+    default:
+      return "Open-Source Project";
+  }
 }
 
 function ArchiveProjectCard({ project }: { project: Project }) {
@@ -240,25 +263,11 @@ function ArchiveProjectCard({ project }: { project: Project }) {
 
             <span
               className={`rounded-full px-2 py-0.5 text-[10.5px] font-medium tracking-wide uppercase sm:px-2.5 sm:text-[11px] ${isProduction
-                  ? "border border-foreground/30 bg-foreground/10 text-foreground"
-                  : "border border-border bg-background text-muted"
+                ? "border border-foreground/30 bg-foreground/10 text-foreground"
+                : "border border-border bg-background text-muted"
                 }`}
             >
-              {project.id === "portfolio"
-                ? "Portfolio Website"
-                : project.kind === "production-app"
-                  ? "Production App"
-                  : project.kind === "internship"
-                    ? "Full-time Internship"
-                    : project.kind === "independent-contribution"
-                      ? "Independent Contribution"
-                      : project.category === "fullstack"
-                        ? "Full-Stack Project"
-                        : project.category === "mobile"
-                          ? "Mobile App"
-                          : project.category === "web"
-                            ? "Web Application"
-                            : "Open-Source Project"}
+              {getProjectBadgeLabel(project)}
             </span>
 
             {project.downloads ? (
@@ -315,7 +324,7 @@ function ArchiveProjectCard({ project }: { project: Project }) {
               className="inline-flex w-full items-center justify-center gap-1.5 whitespace-nowrap px-4 py-2 text-xs font-semibold"
             >
               <span>Read case study</span>
-              <ArrowRightIcon className="size-3 shrink-0 transition-transform duration-150 ease-out [@media(hover:hover)]:group-hover:translate-x-1 group-active:!translate-x-2 group-active:duration-100 motion-reduce:transform-none" />
+              <ArrowRightIcon className="size-3 shrink-0 transition-[translate] duration-150 ease-out [@media(hover:hover)]:group-hover:translate-x-1 group-active:translate-x-2! group-active:duration-100 motion-reduce:translate-none" />
             </Button>
           ) : null}
 

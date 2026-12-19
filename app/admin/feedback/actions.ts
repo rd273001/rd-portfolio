@@ -3,7 +3,6 @@
 import { revalidatePath } from "next/cache";
 
 import { requireAdmin } from "@/lib/auth/session";
-import { FIELD_LIMITS } from "@/lib/contact/limits";
 import {
   deleteFeedback,
   isFeedbackId,
@@ -11,6 +10,11 @@ import {
   updateFeedback,
 } from "@/lib/feedback/queries";
 import type { FeedbackStatus } from "@/lib/feedback/types";
+import {
+  trimFeedbackFields,
+  validateFeedbackFields,
+  type FeedbackFieldErrors,
+} from "@/lib/feedback/validation";
 
 function readId(formData: FormData) {
   const id = String(formData.get("id") ?? "").trim();
@@ -44,12 +48,7 @@ export async function unpublishFeedbackAction(formData: FormData) {
 export type UpdateFeedbackState = {
   ok: boolean;
   error?: string;
-  fieldErrors?: {
-    name?: string;
-    role?: string;
-    company?: string;
-    quote?: string;
-  };
+  fieldErrors?: FeedbackFieldErrors;
 };
 
 export async function updateFeedbackAction(
@@ -68,39 +67,14 @@ export async function updateFeedbackAction(
     return { ok: false, error: "Invalid feedback id." };
   }
 
-  const name = String(formData.get("name") ?? "").trim();
-  const role = String(formData.get("role") ?? "").trim();
-  const company = String(formData.get("company") ?? "").trim();
-  const quote = String(formData.get("quote") ?? "").trim();
+  const trimmed = trimFeedbackFields({
+    name: String(formData.get("name") ?? ""),
+    role: String(formData.get("role") ?? ""),
+    company: String(formData.get("company") ?? ""),
+    quote: String(formData.get("quote") ?? ""),
+  });
 
-  const fieldErrors: {
-    name?: string;
-    role?: string;
-    company?: string;
-    quote?: string;
-  } = {};
-
-  if (name.length < 2) {
-    fieldErrors.name = "Please enter a name (at least 2 characters).";
-  } else if (name.length > FIELD_LIMITS.name) {
-    fieldErrors.name = `Name must be ${FIELD_LIMITS.name} characters or fewer.`;
-  }
-
-  if (role.length < 2) {
-    fieldErrors.role = "Please add a role (at least 2 characters).";
-  } else if (role.length > FIELD_LIMITS.role) {
-    fieldErrors.role = `Role must be ${FIELD_LIMITS.role} characters or fewer.`;
-  }
-
-  if (company.length > FIELD_LIMITS.company) {
-    fieldErrors.company = `Company must be ${FIELD_LIMITS.company} characters or fewer.`;
-  }
-
-  if (quote.length < 12) {
-    fieldErrors.quote = "Please write a quote (at least 12 characters).";
-  } else if (quote.length > FIELD_LIMITS.message) {
-    fieldErrors.quote = `Quote must be ${FIELD_LIMITS.message} characters or fewer.`;
-  }
+  const fieldErrors = validateFeedbackFields(trimmed);
 
   if (Object.keys(fieldErrors).length > 0) {
     const firstError =
@@ -118,7 +92,7 @@ export async function updateFeedbackAction(
   }
 
   try {
-    await updateFeedback(id, { name, role, company, quote });
+    await updateFeedback(id, trimmed);
     revalidatePath("/admin/feedback");
     revalidatePath("/");
     return { ok: true };
