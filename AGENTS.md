@@ -295,6 +295,8 @@ For `.ts`, `.tsx`, `.js`, `.jsx`, and `.css`: use normal endings — one newline
 - [x] Private Admin Job-Prep Workbench (`/admin/job-prep`) with archive project swap & 1-page budget
 - [x] Private Visitor Analytics (`/admin/analytics`) with salted hashes & 4-layer owner exclusion
 - [x] Android showcase asset & runtime perf (`perf/android-showcase-assets`)
+- [x] React optimization PRs 1–4 (`PortfolioAssistant`, `useMediaQuery`/`usePresencePhase`, `JobPrepWorkbench`, `FeedbackCard`/`WorkArchive`)
+- [ ] Follow-up UI transition & Tailwind v4 cleanup PR (`FeedbackFilters` `useTransition` + `useOptimistic` for instant tab highlight during `force-dynamic` Supabase queries; audit other server-backed filter/nav controls and fix remaining Tailwind v4 editor warnings in untouched files like `ContactCta.tsx` / `ProjectsSection.tsx`)
 - [ ] PR H final responsive / a11y / performance QA (`chore/final-qa`)
 
 PR 6 ships Metadata/Open Graph (canonical `https://ravidubey.in`), robots,
