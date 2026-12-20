@@ -56,12 +56,15 @@ Production builds use Webpack (`npm run build`) on this setup; for local dev on 
 ## Repository layout
 
 ```text
-app/                 Routes, layout, global styles, and API handlers
-app/admin/           Auth.js-protected feedback dashboard, visitor analytics, and AI Job-Prep Workbench
-components/          UI primitives, page sections, and Portfolio Assistant drawer
-content/             Typed profile, projects, metrics, experience, skills, etc.
-lib/                 Shared helpers (auth, contact, feedback, and lib/ai/*)
-supabase/migrations/ SQL for the feedback table
+app/                 Public routes (/, /work, /work/[projectId], /feedback), SEO/OG, and globals
+app/admin/           Auth.js-protected feedback dashboard, visitor analytics, and Job-Prep Workbench
+app/api/             Route handlers (/api/contact, /api/assistant, /api/analytics/visit, /api/admin/*, /api/auth/*)
+components/          UI primitives, page sections, forms, layout chrome, admin UI, analytics, and Portfolio Assistant
+content/             Typed profile, projects, metrics, experience, skills, and achievements
+lib/                 Shared helpers (ai/*, analytics/*, auth/*, contact/*, feedback/*, hooks/*)
+public/              Static assets (optimized 3D phone GLB, studio HDRI, WebP screenshots, resume PDFs)
+scripts/             Asset build/optimization scripts (android-phone.glb builder, HDRI downsampler)
+supabase/migrations/ SQL migrations (feedback submissions, assistant rate limits, portfolio analytics)
 .cursor/rules/       Cursor Agent rules for this repo
 AGENTS.md            Architecture, PR plan, agent prompts
 ```
@@ -89,6 +92,11 @@ Edit verified facts in `content/*.ts`. Search `TODO_` for any remaining explicit
 * [x] **PR F: Work Archive** — all projects archive, category filters, global search, and achievement integration
 * [x] **PR G: Evidence Interactions** — purposeful animation polish and evidence interactions
 * [ ] **PR H: Final QA** — final responsive, accessibility, and performance QA (next)
+
+### React Architecture & Refactoring Pass
+* [x] **PR 1–4** — `PortfolioAssistant` split + `useLayoutEffect`, `useMediaQuery`/`usePresencePhase`, `JobPrepWorkbench` modularization, `FeedbackCard` (`useOptimistic`/`useActionState`) + `WorkArchive` (`useDeferredValue`)
+* [x] **PR 5** — `FeedbackFilters` & `AdminNavLinks` `useTransition` + `useOptimistic` on `force-dynamic` routes
+* [ ] **PR 6–8** — Shared modal focus trap + lazy `TestimonialModal`, `SiteHeader` split, admin feedback folder tidy + repo-wide Tailwind v4 cleanup
 
 ## Contact form (Resend)
 
@@ -127,7 +135,7 @@ Both AI surfaces use `@google/genai` against the Gemini Interactions API (`v1bet
 Surfaces included:
 
 - **Public Portfolio Assistant (`POST /api/assistant`):** Route-aware and chapter-scoped (`"Ask about this chapter"`) Q&A drawer across public pages, grounded strictly in verified public facts from `lib/ai/context/portfolioFacts.ts` and `lib/ai/context/chapterContext.ts` with server-resolved evidence links, cross-instance Supabase rate limiting (`12 / 10 min` per IP, `400 / 24 h` daily cap), in-flight request cancellation, and inline turn retry.
-- **Admin Job-Prep Workbench (`/admin/job-prep`, `POST /api/admin/job-prep`):** Protected by the same Auth.js Google email allowlist (`requireAdmin()`). Supports pasted job descriptions, server-side job URL extraction, multimodal JD/form screenshots, ATS alignment scoring, application question drafting, and grounded 1-page LaTeX/ATS resume tailoring with archive project swapping.
+- **Admin Job-Prep Workbench (`/admin/job-prep`, `POST /api/admin/job-prep`):** Protected by the same Auth.js Google email allowlist (`requireAdmin()`). Supports pasted job descriptions, server-side job URL extraction, multimodal JD/form screenshots, JD requirement mapping, application Q&A drafting, tailored 1-page ATS resume + Overleaf `.tex` export, and printable 1-page resume, formal cover letter, and interview Q&A PDF exports.
 
 Full agent workflow, model usage, and copy-paste prompts: **`AGENTS.md`**.
 

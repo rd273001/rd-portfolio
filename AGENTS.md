@@ -296,7 +296,10 @@ For `.ts`, `.tsx`, `.js`, `.jsx`, and `.css`: use normal endings — one newline
 - [x] Private Visitor Analytics (`/admin/analytics`) with salted hashes & 4-layer owner exclusion
 - [x] Android showcase asset & runtime perf (`perf/android-showcase-assets`)
 - [x] React optimization PRs 1–4 (`PortfolioAssistant`, `useMediaQuery`/`usePresencePhase`, `JobPrepWorkbench`, `FeedbackCard`/`WorkArchive`)
-- [ ] Follow-up UI transition & Tailwind v4 cleanup PR (`FeedbackFilters` `useTransition` + `useOptimistic` for instant tab highlight during `force-dynamic` Supabase queries; audit other server-backed filter/nav controls and fix remaining Tailwind v4 editor warnings in untouched files like `ContactCta.tsx` / `ProjectsSection.tsx`)
+- [x] PR 5 — Admin navigation transitions (`FeedbackFilters` + `AdminNavLinks` `useTransition` + `useOptimistic` on `force-dynamic` routes)
+- [ ] PR 6 — Shared modal focus trap (`lib/hooks/useDialogFocusTrap.ts`), lazy-loaded `TestimonialModal`, shared `lib/initials.ts`, and remove dead `ConfirmDeleteButton.tsx`
+- [ ] PR 7 — `SiteHeader` separation of concerns (`components/sections/site-header/`) and pure RSC `components/sections/index.ts` barrel
+- [ ] PR 8 — Admin feedback folder tidy (`components/admin/feedback/`) and repo-wide Tailwind v4 canonical/conflict warning sweep
 - [ ] PR H final responsive / a11y / performance QA (`chore/final-qa`)
 
 PR 6 ships Metadata/Open Graph (canonical `https://ravidubey.in`), robots,
