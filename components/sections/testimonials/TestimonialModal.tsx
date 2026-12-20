@@ -1,9 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 
 import type { Testimonial } from "@/content/types";
-
+import { cn } from "@/lib/cn";
+import {
+  useDialogClose,
+  useDialogFocusTrap,
+} from "@/lib/hooks/useDialogFocusTrap";
 import { getInitials } from "@/lib/initials";
 
 const EXIT_MS = 180;
@@ -13,69 +17,33 @@ type TestimonialModalProps = {
   onClose: () => void;
 };
 
+/** Full-quote modal dialog with focus trapping, Escape dismissal, and animated exit. */
 export function TestimonialModal({ item, onClose }: TestimonialModalProps) {
   const closeRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
-  const closingRef = useRef(false);
-  const [closing, setClosing] = useState(false);
+  const { closing, beginClose: requestClose } = useDialogClose(
+    onClose,
+    EXIT_MS,
+  );
 
-  const requestClose = useCallback(() => {
-    if (closingRef.current) return;
-    closingRef.current = true;
-    setClosing(true);
-    window.setTimeout(onClose, EXIT_MS);
-  }, [onClose]);
-
-  useEffect(() => {
-    const previouslyFocused = document.activeElement as HTMLElement | null;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    closeRef.current?.focus();
-
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        requestClose();
-        return;
-      }
-
-      if (event.key === "Tab" && dialogRef.current) {
-        const focusable = dialogRef.current.querySelectorAll<HTMLElement>(
-          "button, [href], [tabindex]:not([tabindex='-1'])",
-        );
-        if (focusable.length === 0) return;
-        const first = focusable[0];
-        const last = focusable[focusable.length - 1];
-
-        if (event.shiftKey && document.activeElement === first) {
-          event.preventDefault();
-          last.focus();
-        } else if (!event.shiftKey && document.activeElement === last) {
-          event.preventDefault();
-          first.focus();
-        }
-      }
-    }
-
-    document.addEventListener("keydown", onKeyDown);
-
-    return () => {
-      document.removeEventListener("keydown", onKeyDown);
-      document.body.style.overflow = previousOverflow;
-      previouslyFocused?.focus?.();
-    };
-  }, [requestClose]);
+  useDialogFocusTrap({
+    dialogRef,
+    initialFocusRef: closeRef,
+    onEscape: requestClose,
+  });
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center p-4"
+      className="fixed inset-0 z-100 flex items-center justify-center p-4"
       role="presentation"
     >
       <div
-        className={`absolute inset-0 bg-foreground/40 backdrop-blur-sm ${closing
+        className={cn(
+          "absolute inset-0 bg-foreground/40 backdrop-blur-sm",
+          closing
             ? "animate-[testimonial-backdrop-out_180ms_ease-in_forwards]"
-            : "animate-[testimonial-backdrop-in_220ms_ease-out_both]"
-          }`}
+            : "animate-[testimonial-backdrop-in_220ms_ease-out_both]",
+        )}
         onClick={requestClose}
         aria-hidden="true"
       />
@@ -84,10 +52,12 @@ export function TestimonialModal({ item, onClose }: TestimonialModalProps) {
         role="dialog"
         aria-modal="true"
         aria-label={`Feedback from ${item.name}`}
-        className={`relative flex max-h-[85vh] max-h-[85dvh] w-full max-w-xl flex-col rounded-2xl border border-border bg-surface shadow-xl ${closing
+        className={cn(
+          "relative flex max-h-[85dvh] w-full max-w-xl flex-col rounded-2xl border border-border bg-surface shadow-xl",
+          closing
             ? "animate-[testimonial-dialog-out_180ms_ease-in_forwards]"
-            : "animate-[testimonial-dialog-in_260ms_cubic-bezier(0.16,1,0.3,1)_both]"
-          }`}
+            : "animate-[testimonial-dialog-in_260ms_cubic-bezier(0.16,1,0.3,1)_both]",
+        )}
       >
         <div className="flex items-start justify-between gap-4 px-5 pt-5 sm:px-7 sm:pt-6">
           <div className="flex min-w-0 items-center gap-3">
@@ -100,7 +70,9 @@ export function TestimonialModal({ item, onClose }: TestimonialModalProps) {
               </p>
               {item.title || item.company ? (
                 <p className="flex items-center truncate text-sm text-muted">
-                  {item.title ? <span className="truncate">{item.title}</span> : null}
+                  {item.title ? (
+                    <span className="truncate">{item.title}</span>
+                  ) : null}
                   {item.title && item.company ? (
                     <span
                       className="mx-1.5 size-1 shrink-0 rounded-full bg-muted/70"
