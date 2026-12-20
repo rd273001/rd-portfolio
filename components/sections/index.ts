@@ -11,7 +11,7 @@ export { PageShell } from "./PageShell";
 export { ProjectsSection } from "./ProjectsSection";
 export { RouteError } from "./RouteError";
 export { SiteFooter } from "./SiteFooter";
-export { SiteHeader } from "./SiteHeader";
+export { SiteHeader } from "./site-header/SiteHeader";
 export { SiteMetrics } from "./SiteMetrics";
 export { TestimonialsSection } from "./TestimonialsSection";
 export { SparsePageContent } from "./SparsePageContent";
