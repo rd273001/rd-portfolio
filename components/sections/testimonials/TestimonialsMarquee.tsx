@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import {
   memo,
   useCallback,
@@ -14,9 +15,15 @@ import {
 import { ArrowRightIcon } from "@/components/primitives";
 import type { Testimonial } from "@/content/types";
 import { cn } from "@/lib/cn";
+import { getInitials } from "@/lib/initials";
 
-import { getInitials } from "./getInitials";
-import { TestimonialModal } from "./TestimonialModal";
+// Defer modal code until a visitor actually opens a full testimonial quote.
+// Provide a local loading fallback so chunk fetching never suspends parent
+// sections and drops document.activeElement on the first cold open.
+const TestimonialModal = dynamic(
+  () => import("./TestimonialModal").then((m) => m.TestimonialModal),
+  { ssr: false, loading: () => null },
+);
 
 /** Auto-scroll speed in px per second. */
 const SPEED = 36;
@@ -136,7 +143,7 @@ const TestimonialCard = memo(function TestimonialCard({
               }`}
           >
             Read full feedback
-            <ArrowRightIcon className="size-3 transition-transform duration-150 group-hover/read:translate-x-0.5 group-active/read:translate-x-1.5" />
+            <ArrowRightIcon className="size-3 transition-[translate] duration-150 group-hover/read:translate-x-0.5 group-active/read:translate-x-1.5 motion-reduce:translate-none" />
           </button>
         </div>
 

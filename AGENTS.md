@@ -297,7 +297,7 @@ For `.ts`, `.tsx`, `.js`, `.jsx`, and `.css`: use normal endings — one newline
 - [x] Android showcase asset & runtime perf (`perf/android-showcase-assets`)
 - [x] React optimization PRs 1–4 (`PortfolioAssistant`, `useMediaQuery`/`usePresencePhase`, `JobPrepWorkbench`, `FeedbackCard`/`WorkArchive`)
 - [x] PR 5 — Admin navigation transitions (`FeedbackFilters` + `AdminNavLinks` `useTransition` + `useOptimistic` on `force-dynamic` routes)
-- [ ] PR 6 — Shared modal focus trap (`lib/hooks/useDialogFocusTrap.ts`), lazy-loaded `TestimonialModal`, shared `lib/initials.ts`, and remove dead `ConfirmDeleteButton.tsx`
+- [x] PR 6 — Shared modal focus trap (`lib/hooks/useDialogFocusTrap.ts`), lazy-loaded `TestimonialModal`, shared `lib/initials.ts`, and remove dead `ConfirmDeleteButton.tsx`
 - [ ] PR 7 — `SiteHeader` separation of concerns (`components/sections/site-header/`) and pure RSC `components/sections/index.ts` barrel
 - [ ] PR 8 — Admin feedback folder tidy (`components/admin/feedback/`) and repo-wide Tailwind v4 canonical/conflict warning sweep
 - [ ] PR H final responsive / a11y / performance QA (`chore/final-qa`)

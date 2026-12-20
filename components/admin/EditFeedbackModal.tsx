@@ -3,10 +3,8 @@
 import {
   useActionState,
   useCallback,
-  useEffect,
   useReducer,
   useRef,
-  useState,
 } from "react";
 
 import { updateFeedbackAction } from "@/app/admin/feedback/actions";
@@ -21,6 +19,10 @@ import {
   type FeedbackEditableFields,
   type FeedbackFieldErrors,
 } from "@/lib/feedback/validation";
+import {
+  useDialogClose,
+  useDialogFocusTrap,
+} from "@/lib/hooks/useDialogFocusTrap";
 
 const EXIT_MS = 180;
 
@@ -82,21 +84,11 @@ export function EditFeedbackModal({
     clearedFields: {},
   });
 
-  const [closing, setClosing] = useState(false);
-
-  const closingRef = useRef(false);
-  const closeTimerRef = useRef<number | null>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const nameInputRef = useRef<HTMLInputElement>(null);
 
-  // Separate from requestClose so the submit success path can close the dialog
-  // while the surrounding useActionState transition is still resolving.
-  const beginClose = useCallback(() => {
-    if (closingRef.current) return;
-    closingRef.current = true;
-    setClosing(true);
-    closeTimerRef.current = window.setTimeout(onClose, EXIT_MS);
-  }, [onClose]);
+  /** Kept separate from requestClose so save success can close while useActionState resolves. */
+  const { closing, beginClose } = useDialogClose(onClose, EXIT_MS);
 
   const [actionState, formAction, isPending] = useActionState<
     ModalActionState,
@@ -142,58 +134,17 @@ export function EditFeedbackModal({
     }
   }, INITIAL_ACTION_STATE);
 
+  /** Dismisses the modal on user action unless a save transition is in flight. */
   const requestClose = useCallback(() => {
-    if (closingRef.current || isPending) return;
-    beginClose();
+    if (!isPending) beginClose();
   }, [beginClose, isPending]);
 
-  useEffect(() => {
-    return () => {
-      if (closeTimerRef.current !== null) {
-        window.clearTimeout(closeTimerRef.current);
-      }
-    };
-  }, []);
-
-  useEffect(() => {
-    const previouslyFocused = document.activeElement as HTMLElement | null;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    nameInputRef.current?.focus();
-
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape" && !closingRef.current && !isPending) {
-        event.preventDefault();
-        requestClose();
-        return;
-      }
-
-      if (event.key === "Tab" && dialogRef.current) {
-        const focusable = dialogRef.current.querySelectorAll<HTMLElement>(
-          "input:not([disabled]), textarea:not([disabled]), button:not([disabled]), [tabindex]:not([tabindex='-1'])",
-        );
-        if (focusable.length === 0) return;
-        const first = focusable[0];
-        const last = focusable[focusable.length - 1];
-
-        if (event.shiftKey && document.activeElement === first) {
-          event.preventDefault();
-          last.focus();
-        } else if (!event.shiftKey && document.activeElement === last) {
-          event.preventDefault();
-          first.focus();
-        }
-      }
-    }
-
-    document.addEventListener("keydown", onKeyDown);
-
-    return () => {
-      document.removeEventListener("keydown", onKeyDown);
-      document.body.style.overflow = previousOverflow;
-      previouslyFocused?.focus?.();
-    };
-  }, [isPending, requestClose]);
+  useDialogFocusTrap({
+    dialogRef,
+    initialFocusRef: nameInputRef,
+    onEscape: requestClose,
+    escapeDisabled: isPending,
+  });
 
   const errors = {
     general: actionState.generalError,

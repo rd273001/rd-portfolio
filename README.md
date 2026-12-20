@@ -96,7 +96,8 @@ Edit verified facts in `content/*.ts`. Search `TODO_` for any remaining explicit
 ### React Architecture & Refactoring Pass
 * [x] **PR 1–4** — `PortfolioAssistant` split + `useLayoutEffect`, `useMediaQuery`/`usePresencePhase`, `JobPrepWorkbench` modularization, `FeedbackCard` (`useOptimistic`/`useActionState`) + `WorkArchive` (`useDeferredValue`)
 * [x] **PR 5** — `FeedbackFilters` & `AdminNavLinks` `useTransition` + `useOptimistic` on `force-dynamic` routes
-* [ ] **PR 6–8** — Shared modal focus trap + lazy `TestimonialModal`, `SiteHeader` split, admin feedback folder tidy + repo-wide Tailwind v4 cleanup
+* [x] **PR 6** — Shared modal focus trap (`useDialogFocusTrap`), lazy `TestimonialModal`, and shared `lib/initials.ts`
+* [ ] **PR 7–8** — `SiteHeader` split, pure RSC section barrel, admin feedback folder tidy, and repo-wide Tailwind v4 cleanup
 
 ## Contact form (Resend)
 
