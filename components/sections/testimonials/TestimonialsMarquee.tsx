@@ -15,7 +15,7 @@ import { ArrowRightIcon } from "@/components/primitives";
 import type { Testimonial } from "@/content/types";
 import { cn } from "@/lib/cn";
 
-import { getInitials } from "./getInitials";
+import { getInitials } from "@/lib/initials";
 import { TestimonialModal } from "./TestimonialModal";
 
 /** Auto-scroll speed in px per second. */

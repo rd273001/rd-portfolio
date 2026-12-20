@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { Testimonial } from "@/content/types";
 
-import { getInitials } from "./getInitials";
+import { getInitials } from "@/lib/initials";
 
 const EXIT_MS = 180;
 

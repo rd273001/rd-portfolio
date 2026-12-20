@@ -6,6 +6,7 @@ import { deleteFeedbackAction } from "@/app/admin/feedback/actions";
 import { Button } from "@/components/primitives";
 import type { FeedbackSubmission } from "@/lib/feedback/types";
 import type { FeedbackEditableFields } from "@/lib/feedback/validation";
+import { getInitials } from "@/lib/initials";
 
 import { ActionSubmitButton } from "./ActionSubmitButton";
 import { EditFeedbackModal } from "./EditFeedbackModal";
@@ -15,6 +16,7 @@ type FeedbackCardProps = {
   submission: FeedbackSubmission;
 };
 
+/** Formats an ISO timestamp for admin feedback cards in en-IN locale. */
 function formatTimestamp(value: string) {
   const date = new Date(value);
 
@@ -26,13 +28,6 @@ function formatTimestamp(value: string) {
     dateStyle: "medium",
     timeStyle: "short",
   }).format(date);
-}
-
-function getInitials(name: string) {
-  const parts = name.trim().split(/\s+/);
-  if (parts.length === 0 || !parts[0]) return "??";
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
 
 /** Displays a single feedback submission with moderation actions and optimistic edit preview. */
