@@ -18,8 +18,11 @@ import { cn } from "@/lib/cn";
 import { getInitials } from "@/lib/initials";
 
 // Defer modal code until a visitor actually opens a full testimonial quote.
-const TestimonialModal = dynamic(() =>
-  import("./TestimonialModal").then((m) => m.TestimonialModal),
+// Provide a local loading fallback so chunk fetching never suspends parent
+// sections and drops document.activeElement on the first cold open.
+const TestimonialModal = dynamic(
+  () => import("./TestimonialModal").then((m) => m.TestimonialModal),
+  { ssr: false, loading: () => null },
 );
 
 /** Auto-scroll speed in px per second. */
