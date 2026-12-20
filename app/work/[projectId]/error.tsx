@@ -1,6 +1,7 @@
 "use client";
 
-import { PageShell, RouteError } from "@/components/sections";
+import { PageShell } from "@/components/sections";
+import { RouteError } from "@/components/sections/RouteError";
 
 export default function ProjectError({
   reset,
