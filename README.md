@@ -98,7 +98,7 @@ Edit verified facts in `content/*.ts`. Search `TODO_` for any remaining explicit
 * [x] **PR 5** — `FeedbackFilters` & `AdminNavLinks` `useTransition` + `useOptimistic` on `force-dynamic` routes
 * [x] **PR 6** — Shared modal focus trap (`useDialogFocusTrap`), lazy `TestimonialModal`, and shared `lib/initials.ts`
 * [x] **PR 7** — `SiteHeader` separation of concerns and pure RSC section barrel
-* [ ] **PR 8** — Admin feedback folder tidy and repo-wide Tailwind v4 cleanup
+* [x] **PR 8** — Admin feedback folder tidy and repo-wide Tailwind v4 cleanup
 
 ## Contact form (Resend)
 
