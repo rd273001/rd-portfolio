@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@/components/primitives";
-import { RouteError } from "@/components/sections";
+import { RouteError } from "@/components/sections/RouteError";
 
 type AdminRouteErrorProps = {
   reset: () => void;

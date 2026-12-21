@@ -4,7 +4,8 @@ import type { ReactNode } from "react";
 
 import { PublicChrome } from "@/components/layout/PublicChrome";
 import { SkipToContent } from "@/components/primitives";
-import { HashScroll, SiteHeader } from "@/components/sections";
+import { HashScroll } from "@/components/sections/HashScroll";
+import { SiteHeader } from "@/components/sections/site-header/SiteHeader";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { getPublicResume } from "@/content/resume";
 import { site } from "@/content/site";
