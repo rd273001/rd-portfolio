@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 
 import { AdminPageIntro } from "@/components/admin/AdminPageIntro";
 import { AdminPanel } from "@/components/admin/AdminPanel";
-import { FeedbackCard } from "@/components/admin/FeedbackCard";
-import { FeedbackFilters } from "@/components/admin/FeedbackFilters";
-import { FeedbackStoreSetup } from "@/components/admin/FeedbackStoreSetup";
+import { FeedbackCard } from "@/components/admin/feedback/FeedbackCard";
+import { FeedbackFilters } from "@/components/admin/feedback/FeedbackFilters";
+import { FeedbackStoreSetup } from "@/components/admin/feedback/FeedbackStoreSetup";
 import { Container } from "@/components/primitives";
 import { requireAdmin } from "@/lib/auth/session";
 import {

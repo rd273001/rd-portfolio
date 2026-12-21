@@ -8,7 +8,7 @@ import type { FeedbackSubmission } from "@/lib/feedback/types";
 import type { FeedbackEditableFields } from "@/lib/feedback/validation";
 import { getInitials } from "@/lib/initials";
 
-import { ActionSubmitButton } from "./ActionSubmitButton";
+import { ActionSubmitButton } from "../ActionSubmitButton";
 import { EditFeedbackModal } from "./EditFeedbackModal";
 import { FeedbackRowActions } from "./FeedbackRowActions";
 

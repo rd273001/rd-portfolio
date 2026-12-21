@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { AdminDeviceExclusionNote } from "@/components/admin/AdminDeviceExclusionNote";
 import { AdminPageIntro } from "@/components/admin/AdminPageIntro";
 import { AdminPanel } from "@/components/admin/AdminPanel";
-import { FeedbackStoreSetup } from "@/components/admin/FeedbackStoreSetup";
+import { FeedbackStoreSetup } from "@/components/admin/feedback/FeedbackStoreSetup";
 import { Container } from "@/components/primitives";
 import { getPortfolioAnalyticsSummary } from "@/lib/analytics/server";
 import { requireAdmin } from "@/lib/auth/session";

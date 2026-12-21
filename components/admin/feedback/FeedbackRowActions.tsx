@@ -8,7 +8,7 @@ import {
 import { Button } from "@/components/primitives";
 import type { FeedbackSubmission } from "@/lib/feedback/types";
 
-import { ActionSubmitButton } from "./ActionSubmitButton";
+import { ActionSubmitButton } from "../ActionSubmitButton";
 
 type FeedbackRowActionsProps = {
   submission: FeedbackSubmission;
