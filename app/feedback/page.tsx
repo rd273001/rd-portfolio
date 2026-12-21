@@ -28,7 +28,7 @@ export default function FeedbackPage() {
             href="/"
             className="group inline-flex touch-manipulation items-center gap-2 text-xs font-mono uppercase tracking-[0.14em] text-muted underline decoration-border underline-offset-4 transition-[color,text-decoration-color] duration-150 hover:text-foreground hover:decoration-foreground active:text-foreground active:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground"
           >
-            <ArrowLeftIcon className="size-3.5 shrink-0 transition-transform duration-150 ease-out [@media(hover:hover)]:group-hover:-translate-x-1 group-active:!-translate-x-2 group-active:duration-100 motion-reduce:transform-none" />
+            <ArrowLeftIcon className="size-3.5 shrink-0 transition-[translate] duration-150 ease-out [@media(hover:hover)]:group-hover:-translate-x-1 group-active:-translate-x-2! group-active:duration-100 motion-reduce:translate-none" />
             <span>Back to home</span>
           </Link>
 

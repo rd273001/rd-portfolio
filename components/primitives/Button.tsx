@@ -7,7 +7,7 @@ const variants = {
   primary:
     "bg-foreground text-background transition duration-150 ease-out [@media(hover:hover)]:hover:opacity-90 active:scale-[0.98] active:opacity-90 focus-visible:outline-foreground",
   secondary:
-    "border border-foreground/20 bg-foreground/[0.04] text-foreground transition duration-150 ease-out [@media(hover:hover)]:hover:border-foreground/30 [@media(hover:hover)]:hover:bg-foreground/[0.08] active:scale-[0.98] active:border-foreground/30 active:bg-foreground/[0.08] focus-visible:outline-foreground",
+    "border border-foreground/20 bg-foreground/4 text-foreground transition duration-150 ease-out [@media(hover:hover)]:hover:border-foreground/30 [@media(hover:hover)]:hover:bg-foreground/8 active:scale-[0.98] active:border-foreground/30 active:bg-foreground/8 focus-visible:outline-foreground",
 } as const;
 
 type ButtonVariant = keyof typeof variants;
@@ -61,7 +61,7 @@ export function Button({
 }: ButtonAsButton | ButtonAsLink) {
   const classes = cn(
     "group relative inline-flex min-h-11 min-w-6 cursor-pointer touch-manipulation items-center justify-center overflow-hidden rounded-full px-5 text-center text-sm font-medium origin-center select-none will-change-transform",
-    "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2",
+    "focus-visible:outline-2 focus-visible:outline-offset-2",
     variants[variant],
     className,
   );

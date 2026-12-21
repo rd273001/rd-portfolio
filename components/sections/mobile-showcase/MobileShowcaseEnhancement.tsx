@@ -301,7 +301,7 @@ function getScreenChipButtonClass(screenCount: number, compact: boolean) {
 
 /** Desktop Work 3D stage — same height/width cap side-by-side or stacked. */
 const showcaseStageClassName =
-  "relative mx-auto h-[min(100%,44rem)] w-full max-w-[38.5rem]";
+  "relative mx-auto h-[min(100%,44rem)] w-full max-w-154";
 
 export function MobileShowcaseEnhancement({
   projects,

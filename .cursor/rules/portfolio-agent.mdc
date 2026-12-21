@@ -1115,14 +1115,9 @@ A recruiter must be able to understand the site without waiting for animations.
 
 # 40. FILE ENDINGS
 
-For `.md`, `.mdc`, and similar documentation:
+For `.md`, `.mdc`, `.ts`, `.tsx`, `.js`, `.jsx`, `.mjs`, and `.css`:
 
-* Do not add an extra blank line at EOF
-
-For `.ts`, `.tsx`, `.js`, `.jsx`, and `.css`:
-
-* Normal single final newline is fine
-* Do not add a second blank line at EOF
+* Do not leave a trailing blank/empty line at EOF (end immediately after the last non-empty line)
 
 ---
 

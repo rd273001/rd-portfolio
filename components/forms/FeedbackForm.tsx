@@ -221,7 +221,7 @@ export function FeedbackForm({
           )}
           className={controlClassName(Boolean(fieldErrors.role))}
         />
-        <div className="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap pt-1 pb-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+        <div className="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap pt-1 pb-1 scrollbar-none [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
           {SUGGESTED_ROLES.map((suggestedRole) => {
             const isSelected = draft.role === suggestedRole;
             return (

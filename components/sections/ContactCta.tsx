@@ -80,7 +80,7 @@ export function ContactCta() {
                   className="group inline-flex touch-manipulation items-center gap-1.5 text-background underline decoration-background/30 underline-offset-4 transition-[color,text-decoration-color] duration-150 hover:text-background hover:decoration-background active:text-background active:decoration-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background"
                 >
                   <span>Share feedback or a testimonial</span>
-                  <ArrowRightIcon className="size-3 shrink-0 transition-transform duration-150 ease-out [@media(hover:hover)]:group-hover:translate-x-1 group-active:!translate-x-2 group-active:duration-100 motion-reduce:transform-none" />
+                  <ArrowRightIcon className="size-3 shrink-0 transition-[translate] duration-150 ease-out [@media(hover:hover)]:group-hover:translate-x-1 group-active:translate-x-2! group-active:duration-100 motion-reduce:translate-none" />
                 </Link>
               </p>
             </div>
@@ -108,7 +108,7 @@ export function ContactCta() {
               className="group inline-flex touch-manipulation items-center gap-1.5 text-background underline decoration-background/30 underline-offset-4 transition-[color,text-decoration-color] duration-150 hover:text-background hover:decoration-background active:text-background active:decoration-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background"
             >
               <span>Share feedback or a testimonial</span>
-              <ArrowRightIcon className="size-3 shrink-0 transition-transform duration-150 ease-out [@media(hover:hover)]:group-hover:translate-x-1 group-active:!translate-x-2 group-active:duration-100 motion-reduce:transform-none" />
+              <ArrowRightIcon className="size-3 shrink-0 transition-[translate] duration-150 ease-out [@media(hover:hover)]:group-hover:translate-x-1 group-active:translate-x-2! group-active:duration-100 motion-reduce:translate-none" />
             </Link>
           </p>
         </div>

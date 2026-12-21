@@ -1,4 +1,4 @@
-import { AdminPanel } from "./AdminPanel";
+import { AdminPanel } from "../AdminPanel";
 
 function EnvLine({ name }: { name: string }) {
   return (

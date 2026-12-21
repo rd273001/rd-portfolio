@@ -269,9 +269,7 @@ Before finishing a substantial task: TypeScript, lint, relevant tests, productio
 
 ## Formatting
 
-For `.md`, `.mdc`, and similar docs: do not add an extra blank line at EOF (no empty line after the last content line).
-
-For `.ts`, `.tsx`, `.js`, `.jsx`, and `.css`: use normal endings — one newline after the last line is fine; do not add a second blank line at EOF.
+For `.md`, `.mdc`, `.ts`, `.tsx`, `.js`, `.jsx`, `.mjs`, and `.css`: do not leave a trailing blank/empty line at EOF (the file ends immediately after the last non-empty line).
 
 ## Current status
 
@@ -299,7 +297,7 @@ For `.ts`, `.tsx`, `.js`, `.jsx`, and `.css`: use normal endings — one newline
 - [x] PR 5 — Admin navigation transitions (`FeedbackFilters` + `AdminNavLinks` `useTransition` + `useOptimistic` on `force-dynamic` routes)
 - [x] PR 6 — Shared modal focus trap (`lib/hooks/useDialogFocusTrap.ts`), lazy-loaded `TestimonialModal`, shared `lib/initials.ts`, and remove dead `ConfirmDeleteButton.tsx`
 - [x] PR 7 — `SiteHeader` separation of concerns (`components/sections/site-header/`) and pure RSC `components/sections/index.ts` barrel
-- [ ] PR 8 — Admin feedback folder tidy (`components/admin/feedback/`) and repo-wide Tailwind v4 canonical/conflict warning sweep
+- [x] PR 8 — Admin feedback folder tidy (`components/admin/feedback/`) and repo-wide Tailwind v4 canonical/conflict warning sweep
 - [ ] PR H final responsive / a11y / performance QA (`chore/final-qa`)
 
 PR 6 ships Metadata/Open Graph (canonical `https://ravidubey.in`), robots,

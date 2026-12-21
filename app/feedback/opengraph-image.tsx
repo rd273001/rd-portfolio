@@ -12,4 +12,3 @@ export default function FeedbackOpenGraphImage() {
     description: site.contact.feedback.intro,
   });
 }
-
