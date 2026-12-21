@@ -79,7 +79,7 @@ export function ResumeAtsPreview({
 
       {/* Summary */}
       <section className="mt-3.5">
-        <h3 className="border-b border-[#111111] pb-0.5 text-[12px] font-semibold uppercase tracking-[0.05em] text-[#111111]">
+        <h3 className="border-b border-[#111111] pb-0.5 text-[12px] font-semibold uppercase tracking-wider text-[#111111]">
           Summary
         </h3>
         <p className="mt-1.5 text-[10.8px] leading-[1.45] text-[#222222]">
@@ -89,7 +89,7 @@ export function ResumeAtsPreview({
 
       {/* Work Experience */}
       <section className="mt-3.5">
-        <h3 className="border-b border-[#111111] pb-0.5 text-[12px] font-semibold uppercase tracking-[0.05em] text-[#111111]">
+        <h3 className="border-b border-[#111111] pb-0.5 text-[12px] font-semibold uppercase tracking-wider text-[#111111]">
           Work Experience
         </h3>
         <div className="mt-1.5 space-y-3">
@@ -122,7 +122,7 @@ export function ResumeAtsPreview({
 
       {/* Projects */}
       <section className="mt-3.5">
-        <h3 className="border-b border-[#111111] pb-0.5 text-[12px] font-semibold uppercase tracking-[0.05em] text-[#111111]">
+        <h3 className="border-b border-[#111111] pb-0.5 text-[12px] font-semibold uppercase tracking-wider text-[#111111]">
           Projects
         </h3>
         <div className="mt-1.5 space-y-2.5">
@@ -166,7 +166,7 @@ export function ResumeAtsPreview({
 
       {/* Technical Skills */}
       <section className="mt-3.5">
-        <h3 className="border-b border-[#111111] pb-0.5 text-[12px] font-semibold uppercase tracking-[0.05em] text-[#111111]">
+        <h3 className="border-b border-[#111111] pb-0.5 text-[12px] font-semibold uppercase tracking-wider text-[#111111]">
           Technical Skills
         </h3>
         <div className="mt-1.5 space-y-0.5 text-[10.6px] leading-[1.4] text-[#222222]">
@@ -181,7 +181,7 @@ export function ResumeAtsPreview({
 
       {/* Education */}
       <section className="mt-3.5">
-        <h3 className="border-b border-[#111111] pb-0.5 text-[12px] font-semibold uppercase tracking-[0.05em] text-[#111111]">
+        <h3 className="border-b border-[#111111] pb-0.5 text-[12px] font-semibold uppercase tracking-wider text-[#111111]">
           Education
         </h3>
         <div className="mt-1.5 space-y-1.5 text-[10.6px] leading-[1.4] text-[#222222]">
@@ -217,7 +217,7 @@ export function ResumeAtsPreview({
 
       {/* Certifications */}
       <section className="mt-3.5">
-        <h3 className="border-b border-[#111111] pb-0.5 text-[12px] font-semibold uppercase tracking-[0.05em] text-[#111111]">
+        <h3 className="border-b border-[#111111] pb-0.5 text-[12px] font-semibold uppercase tracking-wider text-[#111111]">
           Certifications
         </h3>
         <ul className="mt-1 list-disc space-y-0.5 pl-4 text-[10.6px] text-[#222222]">

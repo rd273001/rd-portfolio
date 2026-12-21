@@ -47,7 +47,7 @@ export function ProjectsSection() {
             className="group shrink-0 items-center gap-2 whitespace-nowrap px-6 transition duration-150 ease-out active:scale-[0.98]"
           >
             <span>Explore All Projects ({allProjects.length})</span>
-            <ArrowRightIcon className="size-3.5 shrink-0 transition-transform duration-150 ease-out [@media(hover:hover)]:group-hover:translate-x-1 group-active:!translate-x-2 group-active:duration-100 motion-reduce:transform-none" />
+            <ArrowRightIcon className="size-3.5 shrink-0 transition-[translate] duration-150 ease-out [@media(hover:hover)]:group-hover:translate-x-1 group-active:translate-x-2! group-active:duration-100 motion-reduce:translate-none" />
           </Button>
         </div>
       </Container>

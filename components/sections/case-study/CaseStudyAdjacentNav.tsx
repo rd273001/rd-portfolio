@@ -11,7 +11,7 @@ const linkClassName =
   "group inline-flex w-fit touch-manipulation flex-col gap-1 rounded-md outline-none transition-opacity duration-150 ease-out [@media(hover:hover)]:hover:opacity-75 active:opacity-60 motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-4 focus-visible:ring-offset-background";
 
 const titleRowClassName =
-  "block min-w-0 text-base font-semibold tracking-[-0.03em] text-foreground sm:text-xl break-words";
+  "block min-w-0 text-base font-semibold tracking-[-0.03em] text-foreground sm:text-xl wrap-break-word";
 
 function ArrowLeftIcon({ className }: { className?: string }) {
   return (
@@ -48,15 +48,15 @@ function ArrowRightIcon({ className }: { className?: string }) {
 }
 
 const arrowBaseClassName =
-  "relative -top-[1px] inline-block align-middle text-muted transition-[translate,color] duration-200 ease-out motion-reduce:transform-none motion-reduce:transition-none";
+  "relative -top-px inline-block align-middle text-muted transition-[translate,color] duration-200 ease-out motion-reduce:translate-none motion-reduce:transition-none";
 
 /*
  * Hover and :active both apply while the mouse is down. Equal specificity means
  * CSS order can keep the hover translate — so press must win with ! and a
  * clearly larger offset.
  */
-const arrowPreviousClassName = `${arrowBaseClassName} [@media(hover:hover)]:group-hover:-translate-x-1 [@media(hover:hover)]:group-hover:text-foreground group-active:!-translate-x-2 group-active:text-foreground group-active:duration-100`;
-const arrowNextClassName = `${arrowBaseClassName} [@media(hover:hover)]:group-hover:translate-x-1 [@media(hover:hover)]:group-hover:text-foreground group-active:!translate-x-2 group-active:text-foreground group-active:duration-100`;
+const arrowPreviousClassName = `${arrowBaseClassName} [@media(hover:hover)]:group-hover:-translate-x-1 [@media(hover:hover)]:group-hover:text-foreground group-active:-translate-x-2! group-active:text-foreground group-active:duration-100`;
+const arrowNextClassName = `${arrowBaseClassName} [@media(hover:hover)]:group-hover:translate-x-1 [@media(hover:hover)]:group-hover:text-foreground group-active:translate-x-2! group-active:text-foreground group-active:duration-100`;
 
 export function CaseStudyAdjacentNav({
   previous,

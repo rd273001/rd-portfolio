@@ -125,7 +125,7 @@ export default function AdminLoginPage({ searchParams }: LoginPageProps) {
 
           <div className="mt-6 border-t border-border pt-5">
             <Link href="/" className={backLinkClass}>
-              <ArrowLeftIcon className="size-3.5 shrink-0 transition-transform duration-150 ease-out [@media(hover:hover)]:group-hover:-translate-x-1 group-active:!-translate-x-2 group-active:duration-100 motion-reduce:transform-none" />
+              <ArrowLeftIcon className="size-3.5 shrink-0 transition-[translate] duration-150 ease-out [@media(hover:hover)]:group-hover:-translate-x-1 group-active:-translate-x-2! group-active:duration-100 motion-reduce:translate-none" />
               <span>Back to portfolio</span>
             </Link>
           </div>

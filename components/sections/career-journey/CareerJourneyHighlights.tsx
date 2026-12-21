@@ -104,9 +104,9 @@ export function CareerJourneyHighlights({
             </span>
             <ArrowDownIcon
               className={cn(
-                "size-3 shrink-0 text-foreground transition-transform duration-250 ease-in-out [@media(hover:hover)]:group-hover:translate-y-0.5 group-active:!translate-y-1 motion-reduce:transform-none",
+                "size-3 shrink-0 text-foreground transition-transform duration-250 ease-in-out [@media(hover:hover)]:group-hover:translate-y-0.5 group-active:translate-y-1! motion-reduce:translate-none",
                 isExpanded &&
-                  "rotate-180 [@media(hover:hover)]:group-hover:-translate-y-0.5 group-active:!-translate-y-1",
+                  "rotate-180 [@media(hover:hover)]:group-hover:-translate-y-0.5 group-active:-translate-y-1!",
               )}
             />
           </button>
