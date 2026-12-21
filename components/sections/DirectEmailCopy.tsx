@@ -100,4 +100,3 @@ export function DirectEmailCopy({ email, className }: DirectEmailCopyProps) {
     </div>
   );
 }
-

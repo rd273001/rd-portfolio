@@ -12,4 +12,3 @@ export default function WorkOpenGraphImage() {
       "Directory of production mobile applications, web experiences, and engineering case studies.",
   });
 }
-
