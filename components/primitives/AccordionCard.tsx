@@ -57,8 +57,8 @@ export function AccordionCard({
           "flex w-full cursor-pointer select-none items-center justify-between gap-3 p-4 text-left transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2",
           open
             ? onDark
-              ? "hover:bg-white/[0.04] focus-visible:ring-background/40"
-              : "hover:bg-black/[0.025] focus-visible:ring-foreground/20"
+              ? "hover:bg-white/4 focus-visible:ring-background/40"
+              : "hover:bg-black/2.5 focus-visible:ring-foreground/20"
             : onDark
               ? "focus-visible:ring-background/40"
               : "focus-visible:ring-foreground/20",
