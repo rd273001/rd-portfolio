@@ -8,6 +8,7 @@ import { cn } from "@/lib/cn";
 
 const ADMIN_NAV_ITEMS = [
   { href: "/admin/feedback", label: "Feedback" },
+  { href: "/admin/resume", label: "Resume" },
   { href: "/admin/analytics", label: "Visitors" },
   { href: "/admin/job-prep", label: "Job Prep" },
 ] as const;

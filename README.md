@@ -56,8 +56,8 @@ Production builds use Webpack (`npm run build`) on this setup; for local dev on 
 ## Repository layout
 
 ```text
-app/                 Public routes (/, /work, /work/[projectId], /feedback), SEO/OG, and globals
-app/admin/           Auth.js-protected feedback dashboard, visitor analytics, and Job-Prep Workbench
+app/                 Public routes (/, /work, /work/[projectId], /feedback, /resume), SEO/OG, and globals
+app/admin/           Auth.js-protected feedback dashboard, resume manager, visitor analytics, and Job-Prep Workbench
 app/api/             Route handlers (/api/contact, /api/assistant, /api/analytics/visit, /api/admin/*, /api/auth/*)
 components/          UI primitives, page sections, forms, layout chrome, admin UI, analytics, and Portfolio Assistant
 content/             Typed profile, projects, metrics, experience, skills, and achievements
@@ -122,6 +122,10 @@ Private feedback is emailed and stored as `pending`. The public “What collabor
 5. Open `/admin` and sign in with an allowlisted Google account.
 
 Sessions are httpOnly JWTs (8 hours). Login attempts are rate-limited. Every publish / archive / delete checks the allowlist on the server.
+
+## Dynamic resume (`/admin/resume`)
+
+Public resume links point to `GET /resume`, which streams the active PDF inline (`Content-Disposition: inline; filename="Ravi-Dubey-Resume.pdf"`) with conditional SHA-256 `ETag` revalidation. Upload or replace the live PDF (up to 4 MB, PDF magic-byte checked) anytime in `/admin/resume` using the private free-tier Supabase Storage bucket `portfolio-assets` (`ravi-dubey-resume.pdf`) — no git commit or redeploy required. If no file has been uploaded (or Supabase is unconfigured), `/resume` automatically falls back to `public/resume/ravi-dubey-resume.pdf`.
 
 ## Private visitor analytics (`/admin/analytics`)
 

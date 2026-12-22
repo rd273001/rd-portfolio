@@ -228,7 +228,7 @@ Full numbered brief (sections 1–36): `docs/product-polish-pass.md` (also refer
 | E | Admin feedback dashboard + dynamic testimonials | `feat/admin-feedback` | merged |
 | F | All projects / archive + achievement integration | `feat/work-archive` | merged |
 | G | Purposeful animation polish + evidence-driven interactions | `feat/evidence-interactions` | merged |
-| H | Final responsive / a11y / performance QA | `chore/final-qa` | this PR |
+| H | Final responsive / a11y / performance QA | `chore/final-qa` | merged |
 
 **PR C notes:** AptiBooster pin story, Certificate Generator static how-it-works (`story.narrative` only; empty `chapters`), and case-study reading aids are done. Arc: timed test → telemetry → API-backed analysis/report UX (no Gemini / backend AI ownership claims), then constrained-device Home lab figures and selective TanStack Query persistence from `content/metrics.ts` / achievements, then the verified release-size metric. Do not treat the Home lab as the cause of the 23.7 MB → 20.4 MB release change. Certificate Generator is personal/learning, not a flagship pin—no heavy TOC. Verified 400+ pending / 466+ issued stay in `content/metrics.ts` on the standard metrics section. Reading aids: prev/next between case studies at the end of Scope (tight bottom padding). Do not add a sticky chapter TOC or “Chapters” chrome in the pin story—scroll and the progress bar carry the beats. The site header stays sticky on case studies with the same homepage nav; `/#` links use hash scroll (`HashScroll` + `SiteHeader`) so sections land correctly from `/work/*`.
 
@@ -299,6 +299,7 @@ For `.md`, `.mdc`, `.ts`, `.tsx`, `.js`, `.jsx`, `.mjs`, and `.css`: do not leav
 - [x] PR 7 — `SiteHeader` separation of concerns (`components/sections/site-header/`) and pure RSC `components/sections/index.ts` barrel
 - [x] PR 8 — Admin feedback folder tidy (`components/admin/feedback/`) and repo-wide Tailwind v4 canonical/conflict warning sweep
 - [x] PR H final responsive / a11y / performance QA (`chore/final-qa`)
+- [x] Dynamic public resume route (`/resume`) + private `/admin/resume` Supabase Storage manager (`feat/dynamic-resume`)
 
 PR 6 ships Metadata/Open Graph (canonical `https://ravidubey.in`), robots,
 sitemap, icons, skip-to-content, and route loading/error/not-found states.
