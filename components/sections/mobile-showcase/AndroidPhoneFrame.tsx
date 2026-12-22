@@ -135,7 +135,8 @@ export function AndroidPhoneFrame({
               style={{
                 backgroundColor: phoneFrontLayout.colors.display,
                 borderRadius: phoneFrontLayout.screen.borderRadius,
-                clipPath: `inset(0 round ${phoneFrontLayout.screen.borderRadius})`,
+                // Android Chrome can drop parent cqw clip-path/overflow rounding on promoted <img> layers until a tab switch re-rasterizes them.
+                transform: "translateZ(0)",
               }}
             >
               {screens && screens.length > 0 ? (
@@ -180,6 +181,9 @@ export function AndroidPhoneFrame({
                             ? "opacity-100 z-1"
                             : "opacity-0 pointer-events-none z-0",
                         )}
+                        style={{
+                          borderRadius: phoneFrontLayout.screen.borderRadius,
+                        }}
                         priority={priority && index === 0}
                         ref={(img) => {
                           if (
@@ -211,6 +215,9 @@ export function AndroidPhoneFrame({
                   sizes={sizes}
                   quality={95}
                   className="object-fill"
+                  style={{
+                    borderRadius: phoneFrontLayout.screen.borderRadius,
+                  }}
                   priority={priority}
                   onLoad={() => {
                     if (screenshot) {
@@ -230,6 +237,9 @@ export function AndroidPhoneFrame({
                   data-case-story-screen=""
                   data-active="false"
                   className="object-fill bg-background"
+                  style={{
+                    borderRadius: phoneFrontLayout.screen.borderRadius,
+                  }}
                   priority={priority && index === 0}
                   aria-hidden={index === 0 ? undefined : true}
                 />
