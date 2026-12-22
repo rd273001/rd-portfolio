@@ -152,7 +152,7 @@ export function ResumeManager({
       {storageError ? (
         <div
           role="alert"
-          className="rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-900 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-400"
+          className="rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-400"
         >
           Supabase Storage returned an error while checking the active file:{" "}
           {storageError}. Visitors currently receive the bundled fallback PDF.
@@ -165,8 +165,8 @@ export function ResumeManager({
           className={cn(
             "rounded-xl border p-4 text-sm",
             feedbackBanner.tone === "error"
-              ? "border-red-300 bg-red-50 text-red-900"
-              : "border-emerald-300 bg-emerald-50 text-emerald-950",
+              ? "border-red-300 bg-red-50 text-red-800"
+              : "border-emerald-300 bg-emerald-50 text-emerald-800",
           )}
         >
           {feedbackBanner.text}
@@ -275,7 +275,7 @@ export function ResumeManager({
               <p
                 id={fileErrorId}
                 role="alert"
-                className="text-xs text-red-700 dark:text-red-400"
+                className="text-xs text-red-700 dark:text-red-500"
               >
                 {clientError}
               </p>
