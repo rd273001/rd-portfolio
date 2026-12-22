@@ -165,8 +165,8 @@ export function ResumeManager({
           className={cn(
             "rounded-xl border p-4 text-sm",
             feedbackBanner.tone === "error"
-              ? "border-red-300 bg-red-50 text-red-900 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-400"
-              : "border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300",
+              ? "border-red-300 bg-red-50 text-red-900"
+              : "border-emerald-300 bg-emerald-50 text-emerald-950",
           )}
         >
           {feedbackBanner.text}
