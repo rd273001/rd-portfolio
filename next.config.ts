@@ -30,6 +30,10 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     inlineCss: true,
+    // Allow uploading resume PDFs up to 4 MB via Server Actions.
+    serverActions: {
+      bodySizeLimit: "5mb",
+    },
   },
   // Production: remove console.log/info/debug/warn from app code; keep console.error.
   // Dev (`next dev`) is unchanged. Library console output is handled separately (e.g. Three.js).
