@@ -107,9 +107,9 @@ export default async function AdminAnalyticsPage() {
             <dd className="mt-2 text-3xl font-semibold tracking-[-0.04em] tabular-nums text-foreground">
               {summary.totalUniqueVisitors.toLocaleString()}
             </dd>
-            <p className="mt-1.5 text-xs text-muted tabular-nums">
+            <dd className="mt-1.5 text-xs text-muted tabular-nums">
               {summary.returningVisitors.toLocaleString()} returning (&gt;30m gap)
-            </p>
+            </dd>
           </div>
 
           <div className="rounded-2xl border border-border bg-surface p-4 sm:p-5">

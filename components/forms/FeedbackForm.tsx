@@ -143,12 +143,12 @@ export function FeedbackForm({
         unstyledShell ? (
           <div className={cn("flex flex-col", shellClassName)}>
             <div>
-              <h3
+              <h2
                 id={successTitleId}
                 className="text-lg font-semibold tracking-[-0.03em] text-foreground"
               >
                 Feedback sent
-              </h3>
+              </h2>
               <p className="mt-3 text-base leading-7 text-muted" role="status">
                 It stays private unless I follow up with you.
               </p>

@@ -196,27 +196,31 @@ export default async function ProjectCaseStudyPage({
             </div>
 
             <dl className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {metrics.map((metric) => (
-                <div
-                  key={metric.id}
-                  className="rounded-3xl border border-border bg-surface p-5"
-                >
-                  <dt className="text-sm leading-5 text-muted">{metric.label}</dt>
-                  <dd className="mt-4 text-3xl font-semibold tracking-[-0.04em]">
-                    {metric.value}
-                  </dd>
-                  {formatMetricRange(metric) ? (
-                    <p className="mt-3 text-sm leading-6 text-muted">
-                      {formatMetricRange(metric)}
-                    </p>
-                  ) : null}
-                  {metric.note ? (
-                    <p className="mt-3 text-sm leading-6 text-muted">
-                      {metric.note}
-                    </p>
-                  ) : null}
-                </div>
-              ))}
+              {metrics.map((metric) => {
+                const range = formatMetricRange(metric);
+
+                return (
+                  <div
+                    key={metric.id}
+                    className="rounded-3xl border border-border bg-surface p-5"
+                  >
+                    <dt className="text-sm leading-5 text-muted">{metric.label}</dt>
+                    <dd className="mt-4 text-3xl font-semibold tracking-[-0.04em]">
+                      {metric.value}
+                    </dd>
+                    {range ? (
+                      <dd className="mt-3 text-sm leading-6 text-muted">
+                        {range}
+                      </dd>
+                    ) : null}
+                    {metric.note ? (
+                      <dd className="mt-3 text-sm leading-6 text-muted">
+                        {metric.note}
+                      </dd>
+                    ) : null}
+                  </div>
+                );
+              })}
             </dl>
           </Container>
         </section>
