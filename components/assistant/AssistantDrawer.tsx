@@ -7,7 +7,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
-  type FormEvent,
+  type SubmitEvent,
 } from "react";
 
 import { AI_LIMITS } from "@/lib/ai/config";
@@ -200,7 +200,7 @@ export function AssistantDrawer({
     });
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     void askQuestion(input);
   }
