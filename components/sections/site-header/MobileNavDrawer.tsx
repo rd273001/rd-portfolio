@@ -1,6 +1,6 @@
 "use client";
 
-import type { MouseEvent } from "react";
+import type { MouseEvent, RefObject } from "react";
 
 import type { NavigationItem } from "@/content/types";
 import { cn } from "@/lib/cn";
@@ -13,6 +13,7 @@ type MobileNavDrawerProps = {
   activeSection: string;
   resume?: HeaderAction | null;
   utilities: HeaderAction[];
+  triggerRef: RefObject<HTMLButtonElement | null>;
   menuMounted: boolean;
   menuEntered: boolean;
   menuSettled: boolean;
@@ -30,6 +31,7 @@ export function MobileNavDrawer({
   activeSection,
   resume = null,
   utilities,
+  triggerRef,
   menuMounted,
   menuEntered,
   menuSettled,
@@ -42,6 +44,7 @@ export function MobileNavDrawer({
   return (
     <div className="relative md:hidden">
       <button
+        ref={triggerRef}
         type="button"
         aria-expanded={menuEntered}
         aria-controls="mobile-navigation"

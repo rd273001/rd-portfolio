@@ -14,6 +14,7 @@ import { scrollToHashId } from "@/lib/scroll-to-hash";
 
 type UseHeaderScrollBehaviorOptions = {
   headerRef: RefObject<HTMLElement | null>;
+  menuTriggerRef: RefObject<HTMLButtonElement | null>;
   navigation: NavigationItem[];
   menuMounted: boolean;
   closePresence: () => void;
@@ -22,6 +23,7 @@ type UseHeaderScrollBehaviorOptions = {
 /** Manages homepage scroll-spy highlighting, mobile pinned-story header hiding, drawer scroll-lock, and hash navigation. */
 export function useHeaderScrollBehavior({
   headerRef,
+  menuTriggerRef,
   navigation,
   menuMounted,
   closePresence,
@@ -32,13 +34,20 @@ export function useHeaderScrollBehavior({
   const isNavigatingRef = useRef(false);
   const scrollTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-  /** Blurs focus inside the header and triggers the drawer exit animation. */
-  const closeMenu = useCallback(() => {
-    if (headerRef.current?.contains(document.activeElement)) {
-      (document.activeElement as HTMLElement)?.blur();
-    }
-    closePresence();
-  }, [closePresence, headerRef]);
+  /** Closes the mobile drawer, optionally restoring focus to its toggle button on Escape. */
+  const closeMenu = useCallback(
+    (options?: { restoreFocus?: boolean }) => {
+      closePresence();
+      if (options?.restoreFocus) {
+        menuTriggerRef.current?.focus();
+        return;
+      }
+      if (headerRef.current?.contains(document.activeElement)) {
+        (document.activeElement as HTMLElement)?.blur();
+      }
+    },
+    [closePresence, headerRef, menuTriggerRef],
+  );
 
   /** Handles homepage section anchor clicks smoothly without leaving stale scroll-spy locks. */
   const onHomeSectionClick = useCallback(
@@ -237,7 +246,7 @@ export function useHeaderScrollBehavior({
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        closeMenu();
+        closeMenu({ restoreFocus: true });
       }
     };
 
