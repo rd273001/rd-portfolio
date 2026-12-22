@@ -298,7 +298,7 @@ For `.md`, `.mdc`, `.ts`, `.tsx`, `.js`, `.jsx`, `.mjs`, and `.css`: do not leav
 - [x] PR 6 — Shared modal focus trap (`lib/hooks/useDialogFocusTrap.ts`), lazy-loaded `TestimonialModal`, shared `lib/initials.ts`, and remove dead `ConfirmDeleteButton.tsx`
 - [x] PR 7 — `SiteHeader` separation of concerns (`components/sections/site-header/`) and pure RSC `components/sections/index.ts` barrel
 - [x] PR 8 — Admin feedback folder tidy (`components/admin/feedback/`) and repo-wide Tailwind v4 canonical/conflict warning sweep
-- [ ] PR H final responsive / a11y / performance QA (`chore/final-qa`)
+- [x] PR H final responsive / a11y / performance QA (`chore/final-qa`)
 
 PR 6 ships Metadata/Open Graph (canonical `https://ravidubey.in`), robots,
 sitemap, icons, skip-to-content, and route loading/error/not-found states.

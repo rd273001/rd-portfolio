@@ -91,7 +91,7 @@ Edit verified facts in `content/*.ts`. Search `TODO_` for any remaining explicit
 * [x] **PR E: Admin Dashboard** — Auth.js Google sign-in, Supabase feedback storage, dynamic testimonials, inline edits, and infinite marquee
 * [x] **PR F: Work Archive** — all projects archive, category filters, global search, and achievement integration
 * [x] **PR G: Evidence Interactions** — purposeful animation polish and evidence interactions
-* [ ] **PR H: Final QA** — final responsive, accessibility, and performance QA (next)
+* [x] **PR H: Final QA** — final responsive, accessibility, and performance QA
 
 ### React Architecture & Refactoring Pass
 * [x] **PR 1–4** — `PortfolioAssistant` split + `useLayoutEffect`, `useMediaQuery`/`usePresencePhase`, `JobPrepWorkbench` modularization, `FeedbackCard` (`useOptimistic`/`useActionState`) + `WorkArchive` (`useDeferredValue`)
