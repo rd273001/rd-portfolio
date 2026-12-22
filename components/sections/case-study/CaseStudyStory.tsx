@@ -61,9 +61,11 @@ function MetricCallouts({ metrics }: { metrics: Metric[] }) {
   }
 
   return (
-    <>
-      <dl className="mt-6 grid grid-cols-2 gap-2.5 sm:mt-5 sm:gap-3">
-        {metrics.map((metric) => (
+    <dl className="mt-6 grid grid-cols-2 gap-2.5 sm:mt-5 sm:gap-3">
+      {metrics.map((metric) => {
+        const range = formatMetricRange(metric);
+
+        return (
           <div
             key={metric.id}
             data-case-story-metric
@@ -77,15 +79,15 @@ function MetricCallouts({ metrics }: { metrics: Metric[] }) {
             >
               {metric.value}
             </dd>
-            {formatMetricRange(metric) ? (
-              <p className="mt-2 text-sm leading-6 text-muted">
-                {formatMetricRange(metric)}
-              </p>
+            {range ? (
+              <dd className="mt-2 text-sm leading-6 text-muted">
+                {range}
+              </dd>
             ) : null}
           </div>
-        ))}
-      </dl>
-    </>
+        );
+      })}
+    </dl>
   );
 }
 

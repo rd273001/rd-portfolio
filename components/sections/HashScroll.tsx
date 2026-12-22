@@ -90,6 +90,10 @@ export function HashScroll() {
               window.history.pushState(null, "", `/#${id}`);
             }
             scrollToHashId(id, "smooth");
+            // Keep SkipToContent and focusable fragment targets working when preventDefault cancels native focus.
+            if (element.hasAttribute("tabindex")) {
+              element.focus({ preventScroll: true });
+            }
           }
         }
       }

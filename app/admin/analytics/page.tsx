@@ -18,28 +18,36 @@ export const metadata: Metadata = {
   },
 };
 
+const UTC_MONTH_NAMES = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+] as const;
+
+/**
+ * Formats an ISO date or Postgres `generate_series` timestamp (`YYYY-MM-DD...`)
+ * into a short UTC calendar label (e.g., `"Dec 22"`).
+ */
 function formatUtcDay(isoDate: string): string {
-  const parts = isoDate.split("-");
-  if (parts.length !== 3) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(isoDate.trim());
+  if (!match) {
     return isoDate;
   }
-  const monthNames = [
-    "Jan",
-    "Feb",
-    "Mar",
-    "Apr",
-    "May",
-    "Jun",
-    "Jul",
-    "Aug",
-    "Sep",
-    "Oct",
-    "Nov",
-    "Dec",
-  ];
-  const monthIdx = Number(parts[1]) - 1;
-  const day = Number(parts[2]);
-  const month = monthNames[monthIdx] ?? parts[1];
+  const monthIdx = Number(match[2]) - 1;
+  const day = Number(match[3]);
+  const month = UTC_MONTH_NAMES[monthIdx];
+  if (!month || !Number.isInteger(day) || day < 1 || day > 31) {
+    return isoDate;
+  }
   return `${month} ${day}`;
 }
 
@@ -107,9 +115,9 @@ export default async function AdminAnalyticsPage() {
             <dd className="mt-2 text-3xl font-semibold tracking-[-0.04em] tabular-nums text-foreground">
               {summary.totalUniqueVisitors.toLocaleString()}
             </dd>
-            <p className="mt-1.5 text-xs text-muted tabular-nums">
+            <dd className="mt-1.5 text-xs text-muted tabular-nums">
               {summary.returningVisitors.toLocaleString()} returning (&gt;30m gap)
-            </p>
+            </dd>
           </div>
 
           <div className="rounded-2xl border border-border bg-surface p-4 sm:p-5">

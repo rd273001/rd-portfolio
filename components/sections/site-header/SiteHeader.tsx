@@ -27,6 +27,7 @@ export function SiteHeader({
     close: closePresence,
   } = usePresencePhase({ durationMs: 240, respectReducedMotion: true });
   const headerRef = useRef<HTMLElement>(null);
+  const menuTriggerRef = useRef<HTMLButtonElement>(null);
 
   const {
     headerHidden,
@@ -36,6 +37,7 @@ export function SiteHeader({
     onBrandClick,
   } = useHeaderScrollBehavior({
     headerRef,
+    menuTriggerRef,
     navigation,
     menuMounted,
     closePresence,
@@ -121,6 +123,7 @@ export function SiteHeader({
           activeSection={activeSection}
           resume={resume}
           utilities={utilities}
+          triggerRef={menuTriggerRef}
           menuMounted={menuMounted}
           menuEntered={menuEntered}
           menuSettled={menuSettled}
