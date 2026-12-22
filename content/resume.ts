@@ -1,13 +1,14 @@
 import type { Resume } from "./types";
 
 /**
- * Prefer a file in /public (for example "/resume/ravi-dubey.pdf") on
- * ravidubey.in for faster opens and stable caching. External URLs are supported.
- * Links open in the browser; they do not force a download.
+ * Serves the latest PDF uploaded in `/admin/resume` (private Supabase Storage)
+ * via `/resume`, automatically falling back to `/resume/ravi-dubey-resume.pdf`
+ * in `/public` when no uploaded file exists yet. Links open inline in the
+ * browser; they do not force a download.
  */
 export const resume: Resume = {
   label: "Resume",
-  url: "/resume/ravi-dubey-resume.pdf",
+  url: "/resume",
   status: "verified",
 };
 
