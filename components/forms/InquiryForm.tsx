@@ -1,6 +1,6 @@
 "use client";
 
-import { useReducer, type FormEvent } from "react";
+import { useReducer, type SubmitEvent } from "react";
 
 import { Button } from "@/components/primitives";
 import type { ContactReason } from "@/content/types";
@@ -99,7 +99,7 @@ export function InquiryForm({
     updateDraft({ type: "field", field, value });
   }
 
-  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+  async function onSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
 
     const result = await form.submit({
