@@ -265,7 +265,7 @@ Remote for this repo: `https://github.com/rd273001/rd-portfolio.git` (empty orig
 
 ## Validation
 
-Before finishing a substantial task: TypeScript, lint, relevant tests, production build when applicable, affected routes, links, images, animation cleanup, console errors.
+Before finishing a substantial task: TypeScript, lint, `npm test`, production build when applicable, affected routes, links, images, animation cleanup, console errors.
 
 ## Formatting
 
@@ -300,6 +300,7 @@ For `.md`, `.mdc`, `.ts`, `.tsx`, `.js`, `.jsx`, `.mjs`, and `.css`: do not leav
 - [x] PR 8 — Admin feedback folder tidy (`components/admin/feedback/`) and repo-wide Tailwind v4 canonical/conflict warning sweep
 - [x] PR H final responsive / a11y / performance QA (`chore/final-qa`)
 - [x] Dynamic public resume route (`/resume`) + private `/admin/resume` Supabase Storage manager (`feat/dynamic-resume`)
+- [x] Testing PR 1 — Vitest setup + pure lib unit tests (`test/vitest-setup`)
 
 PR 6 ships Metadata/Open Graph (canonical `https://ravidubey.in`), robots,
 sitemap, icons, skip-to-content, and route loading/error/not-found states.
