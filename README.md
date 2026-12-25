@@ -51,6 +51,8 @@ Production builds use Webpack (`npm run build`) on this setup; for local dev on 
 | `npm run start` | Serve production build |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript (`tsc --noEmit`) |
+| `npm test` | Unit tests (Vitest) |
+| `npm run test:watch` | Vitest watch mode |
 | `npm run build:phone-model` | Rebuild `public/models/android-phone.glb` |
 
 ## Repository layout
@@ -72,6 +74,15 @@ AGENTS.md            Architecture, PR plan, agent prompts
 ## Content
 
 Edit verified facts in `content/*.ts`. Search `TODO_` for any remaining explicit placeholders. Never invent metrics, dates, or employers in components.
+
+## Testing
+
+Unit tests run with **Vitest** (`vitest.config.mts`, Node environment) and live next to the modules they test as `*.test.ts`. The first chunk covers pure validation and parsing helpers under `lib/`; later PRs add React Testing Library component tests, Playwright end-to-end checks, and GitHub Actions CI.
+
+```bash
+npm test
+npm run test:watch
+```
 
 ## Roadmap
 
