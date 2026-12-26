@@ -301,6 +301,7 @@ For `.md`, `.mdc`, `.ts`, `.tsx`, `.js`, `.jsx`, `.mjs`, and `.css`: do not leav
 - [x] PR H final responsive / a11y / performance QA (`chore/final-qa`)
 - [x] Dynamic public resume route (`/resume`) + private `/admin/resume` Supabase Storage manager (`feat/dynamic-resume`)
 - [x] Testing PR 1 — Vitest setup + pure lib unit tests (`test/vitest-setup`)
+- [x] Testing PR 2 — Pure logic unit tests (auth, rate-limit, analytics, initials, job-prep) (`test/pure-logic-coverage`)
 
 PR 6 ships Metadata/Open Graph (canonical `https://ravidubey.in`), robots,
 sitemap, icons, skip-to-content, and route loading/error/not-found states.
