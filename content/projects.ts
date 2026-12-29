@@ -536,6 +536,8 @@ export const projects: Project[] = [
       "Supabase",
       "Resend",
       "Auth.js",
+      "Vitest",
+      "React Testing Library",
       "Cursor",
       "Antigravity",
     ],
@@ -545,6 +547,7 @@ export const projects: Project[] = [
       "Shipped a fact-grounded public Portfolio Assistant (/api/assistant) with chapter-scoped Q&A, free-tier model failover, and Supabase rate limits, plus an Auth.js-gated Job Application Workbench (/admin/job-prep) for 1-page ATS/Overleaf LaTeX tailoring.",
       "Engineered a protected Auth.js Google-authenticated admin portal (/admin/feedback, /admin/analytics) with Supabase moderation, dynamic testimonials, and privacy-safe salted-hash visitor tracking.",
       "Built contact form with validated Next.js API route handlers and direct email delivery via Resend.",
+      "Added automated unit and component test coverage with Vitest and React Testing Library across auth, rate-limiting, analytics, and interactive form flows.",
       "Applied structured AI-assisted development (Cursor & Antigravity) with strictly typed content contracts and strict validation pipelines.",
     ],
     metricIds: [
