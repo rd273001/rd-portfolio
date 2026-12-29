@@ -77,7 +77,7 @@ Edit verified facts in `content/*.ts`. Search `TODO_` for any remaining explicit
 
 ## Testing
 
-Unit tests run with **Vitest** (`vitest.config.mts`, Node environment) and live next to the modules they test as `*.test.ts`. Coverage spans pure logic across `lib/` (resume, feedback, contact validation, rate limiting, auth allowlist/redirects, analytics date formatting, initials) and `components/admin/job-prep/jobPrep.logic.ts`. Later PRs add React Testing Library component tests, Playwright end-to-end checks, and GitHub Actions CI.
+Unit and component tests run with **Vitest** (`vitest.config.mts`). Pure logic (`*.test.ts`) runs in the fast Node environment across `lib/` and `components/admin/job-prep/jobPrep.logic.ts`, while interactive components (`*.test.tsx`) opt into `jsdom` + **React Testing Library** (`// @vitest-environment jsdom`, covering `FeedbackForm`, `InquiryForm`, and `ResumeManager`). Later PRs add Playwright end-to-end checks and GitHub Actions CI.
 
 ```bash
 npm test
