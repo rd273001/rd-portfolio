@@ -163,7 +163,7 @@ export const MASTER_RESUMES: Record<
     variantLabel: "Mobile / React Native (matches published PDF)",
     header: BASE_HEADER,
     summary:
-      "Frontend Engineer with 2+ years of experience building and shipping production mobile applications using React, React Native, TypeScript, and Android tooling. Owned production apps with 10,000+ downloads serving 3,554 enrolled students, specializing in native SDK integrations, performance optimization, offline caching, and Google Play releases.",
+      "Frontend Engineer with 2+ years of experience building web and mobile applications using React.js, Next.js, React Native, and TypeScript. Owned production mobile apps with 10,000+ downloads serving 3,554 enrolled students, specializing in native SDK integrations, performance optimization, offline caching, and Google Play releases.",
     experience: [
       DFC_EXPERIENCE,
       {
