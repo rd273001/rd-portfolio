@@ -40,11 +40,11 @@ export function ResumeAtsPreview({
       data-print-document={
         activePrintTarget === "resume" ? "active" : undefined
       }
-      className="mx-auto w-full max-w-[816px] rounded-xl border border-border bg-white p-6 font-serif text-[#111111] shadow-sm sm:p-9 print:max-w-none print:rounded-none print:border-0 print:p-0 print:shadow-none"
+      className="mx-auto w-full max-w-[816px] rounded-xl border border-border bg-white p-6 font-serif text-[#111111] shadow-sm sm:p-9 print:flex print:min-h-[278mm] print:max-w-none print:flex-col print:justify-between print:rounded-none print:border-0 print:p-0 print:shadow-none"
     >
       {/* Header */}
       <header className="text-center">
-        <h2 className="text-[23px] font-bold tracking-tight text-[#111111]">
+        <h2 className="text-[23px] font-bold tracking-tight text-[#111111] print:text-[26px]">
           {resume.header.name}
         </h2>
         <p className="mt-1 text-[11px] leading-relaxed text-[#222222]">
@@ -78,21 +78,21 @@ export function ResumeAtsPreview({
       </header>
 
       {/* Summary */}
-      <section className="mt-3.5">
-        <h3 className="border-b border-[#111111] pb-0.5 text-[12px] font-semibold uppercase tracking-wider text-[#111111]">
+      <section className="mt-3.5 print:mt-0">
+        <h3 className="border-b border-[#111111] pb-0.5 text-[12px] font-semibold uppercase tracking-wider text-[#111111] print:text-[13px]">
           Summary
         </h3>
-        <p className="mt-1.5 text-[10.8px] leading-[1.45] text-[#222222]">
+        <p className="mt-1.5 text-[10.8px] leading-[1.45] text-[#222222] print:mt-1 print:text-[10.3px] print:leading-[1.34]">
           {resume.summary}
         </p>
       </section>
 
       {/* Work Experience */}
-      <section className="mt-3.5">
-        <h3 className="border-b border-[#111111] pb-0.5 text-[12px] font-semibold uppercase tracking-wider text-[#111111]">
+      <section className="mt-3.5 print:mt-0">
+        <h3 className="border-b border-[#111111] pb-0.5 text-[12px] font-semibold uppercase tracking-wider text-[#111111] print:text-[13px]">
           Work Experience
         </h3>
-        <div className="mt-1.5 space-y-3">
+        <div className="mt-1.5 space-y-3 print:mt-1 print:space-y-2">
           {resume.experience.map((exp) => (
             <div key={exp.id}>
               <div className="flex items-baseline justify-between gap-4 text-[11.2px]">
@@ -110,7 +110,7 @@ export function ResumeAtsPreview({
                   <span className="text-[#444444]">{role.period}</span>
                 </div>
               ))}
-              <ul className="mt-1 list-disc space-y-0.5 pl-4 text-[10.6px] leading-[1.4] text-[#222222]">
+              <ul className="mt-1 list-disc space-y-0.5 pl-4 text-[10.6px] leading-[1.4] text-[#222222] print:mt-0.5 print:text-[10.2px] print:leading-[1.32]">
                 {exp.bullets.map((b) => (
                   <li key={b.id}>{b.text}</li>
                 ))}
@@ -121,11 +121,11 @@ export function ResumeAtsPreview({
       </section>
 
       {/* Projects */}
-      <section className="mt-3.5">
-        <h3 className="border-b border-[#111111] pb-0.5 text-[12px] font-semibold uppercase tracking-wider text-[#111111]">
+      <section className="mt-3.5 print:mt-0">
+        <h3 className="border-b border-[#111111] pb-0.5 text-[12px] font-semibold uppercase tracking-wider text-[#111111] print:text-[13px]">
           Projects
         </h3>
-        <div className="mt-1.5 space-y-2.5">
+        <div className="mt-1.5 space-y-2.5 print:mt-1 print:space-y-2">
           {resume.projects.map((proj) => (
             <div key={proj.id}>
               <p className="text-[11.2px]">
@@ -151,12 +151,12 @@ export function ResumeAtsPreview({
                   </span>
                 ))}
               </p>
-              <ul className="mt-0.5 list-disc space-y-0.5 pl-4 text-[10.6px] leading-[1.4] text-[#222222]">
+              <ul className="mt-0.5 list-disc space-y-0.5 pl-4 text-[10.6px] leading-[1.4] text-[#222222] print:text-[10.2px] print:leading-[1.32]">
                 {proj.bullets.map((b) => (
                   <li key={b.id}>{b.text}</li>
                 ))}
               </ul>
-              <p className="mt-0.5 text-[10.3px] italic text-[#444444]">
+              <p className="mt-0.5 text-[10.3px] italic text-[#444444] print:text-[9.9px]">
                 Tech Stack: {proj.techStack}
               </p>
             </div>
@@ -165,11 +165,11 @@ export function ResumeAtsPreview({
       </section>
 
       {/* Technical Skills */}
-      <section className="mt-3.5">
-        <h3 className="border-b border-[#111111] pb-0.5 text-[12px] font-semibold uppercase tracking-wider text-[#111111]">
+      <section className="mt-3.5 print:mt-0">
+        <h3 className="border-b border-[#111111] pb-0.5 text-[12px] font-semibold uppercase tracking-wider text-[#111111] print:text-[13px]">
           Technical Skills
         </h3>
-        <div className="mt-1.5 space-y-0.5 text-[10.6px] leading-[1.4] text-[#222222]">
+        <div className="mt-1.5 space-y-0.5 text-[10.6px] leading-[1.4] text-[#222222] print:mt-1 print:text-[10.2px] print:leading-[1.32]">
           {resume.skills.map((line) => (
             <p key={line.id}>
               <span className="font-bold text-[#111111]">{line.label} : </span>
@@ -180,11 +180,11 @@ export function ResumeAtsPreview({
       </section>
 
       {/* Education */}
-      <section className="mt-3.5">
-        <h3 className="border-b border-[#111111] pb-0.5 text-[12px] font-semibold uppercase tracking-wider text-[#111111]">
+      <section className="mt-3.5 print:mt-0">
+        <h3 className="border-b border-[#111111] pb-0.5 text-[12px] font-semibold uppercase tracking-wider text-[#111111] print:text-[13px]">
           Education
         </h3>
-        <div className="mt-1.5 space-y-1.5 text-[10.6px] leading-[1.4] text-[#222222]">
+        <div className="mt-1.5 space-y-1.5 text-[10.6px] leading-[1.4] text-[#222222] print:mt-1 print:space-y-1 print:text-[10.2px] print:leading-[1.32]">
           {resume.education.map((edu) => (
             <div key={edu.id}>
               <div className="flex items-baseline justify-between gap-4">
@@ -216,11 +216,11 @@ export function ResumeAtsPreview({
       </section>
 
       {/* Certifications */}
-      <section className="mt-3.5">
-        <h3 className="border-b border-[#111111] pb-0.5 text-[12px] font-semibold uppercase tracking-wider text-[#111111]">
+      <section className="mt-3.5 print:mt-0">
+        <h3 className="border-b border-[#111111] pb-0.5 text-[12px] font-semibold uppercase tracking-wider text-[#111111] print:text-[13px]">
           Certifications
         </h3>
-        <ul className="mt-1 list-disc space-y-0.5 pl-4 text-[10.6px] text-[#222222]">
+        <ul className="mt-1 list-disc space-y-0.5 pl-4 text-[10.6px] text-[#222222] print:text-[10.2px] print:leading-[1.32]">
           {resume.certifications.map((cert) => (
             <li key={cert.id}>
               <span className="font-semibold text-[#111111]">{cert.name}</span>{" "}

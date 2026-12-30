@@ -494,8 +494,8 @@ summary::-webkit-details-marker {
 
 @media print {
   @page {
-    size: letter;
-    margin: 0.42in;
+    size: A4;
+    margin: 0.3in 0.45in;
   }
 
   body {
