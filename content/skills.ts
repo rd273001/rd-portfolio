@@ -43,6 +43,8 @@ export const skills: SkillGroup[] = [
     items: [
       "Git",
       "GitHub",
+      "Vitest",
+      "React Testing Library",
       "Android Studio",
       "Postman",
       "Figma",

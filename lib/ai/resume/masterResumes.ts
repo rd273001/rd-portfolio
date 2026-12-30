@@ -49,6 +49,107 @@ const BASE_CERTIFICATIONS: MasterResumeDocument["certifications"] = [
   },
 ];
 
+const DFC_EXPERIENCE: MasterResumeDocument["experience"][number] = {
+  id: "dfc",
+  company: "Dnyandeep Foundation Centre",
+  location: "Remote",
+  roles: [
+    {
+      title: "Software Engineer 1 (Mobile)",
+      period: "Apr 2025 - Oct 2026",
+    },
+    {
+      title: "React Native Developer (Full-time Intern)",
+      period: "Dec 2024 - Apr 2025",
+    },
+  ],
+  bullets: [
+    {
+      id: "dfc-1",
+      text: "Independently owned development, native builds, Play Store releases, and maintenance for DFC (10,000+ downloads; used by all 3,554 enrolled students) and AptiBooster (1,000+ downloads).",
+      factIds: ["metric:dfc-downloads", "metric:aptibooster-downloads", "exp:dfc-software-engineer"],
+    },
+    {
+      id: "dfc-2",
+      text: "Engineered ground-up TypeScript rewrite of DFC, cutting crash rate by 10.36% vs. pre-revamp baseline (to 0.1%); unified student, teacher, and admin roles with offline caching on a single Play listing.",
+      factIds: [
+        "metric:dfc-crash-rate-improvement",
+        "achievement:dfc-mobile-revamp",
+        "achievement:dfc-multi-role",
+      ],
+    },
+    {
+      id: "dfc-3",
+      text: "Improved production p90 app startup time from 894 ms to 794 ms through Firebase Performance profiling and startup refactoring; implemented contextual Crashlytics logging and Axios interceptors for improved error monitoring and recovery.",
+      factIds: [
+        "metric:dfc-app-start-p90",
+        "achievement:crashlytics-contextual-logger",
+      ],
+    },
+    {
+      id: "dfc-4",
+      text: "Built AptiBooster post-test analysis UX with peer comparison and downloadable reports; wired TanStack Query with selective MMKV persistence for responsive offline caching.",
+      factIds: [
+        "achievement:aptibooster-analysis-surfaces",
+        "achievement:aptibooster-query-persist",
+      ],
+    },
+  ],
+};
+
+const DFC_PROJECT: ResumeProjectEntry = {
+  id: "dfc-app",
+  name: "DFC",
+  links: [
+    { label: "Case Study", href: "https://ravidubey.in/work/dfc-app" },
+    {
+      label: "Play Store",
+      href: "https://play.google.com/store/apps/details?id=com.qkclass.dfc",
+    },
+  ],
+  bullets: [
+    {
+      id: "proj-dfc-1",
+      text: "Modularized 161 MB Zoom Meeting SDK into an on-demand Android Dynamic Feature Module; reduced base download from 177 MB to 15.9 MB, with R8/ProGuard further reducing the Zoom-free base from 21.02 MB to 15.9 MB (24.36%).",
+      factIds: ["metric:dfc-zoom-delivery", "metric:dfc-bundle-optimization"],
+    },
+    {
+      id: "proj-dfc-2",
+      text: "Reduced Home idle JavaScript heap usage by ~5 MB in internal profiling through lazy-loaded navigators.",
+      factIds: ["metric:dfc-js-heap-home-idle"],
+    },
+  ],
+  techStack:
+    "React Native, TypeScript, Android, Firebase, Google Play Console, TanStack Query",
+};
+
+const PORTFOLIO_PROJECT: ResumeProjectEntry = {
+  id: "portfolio",
+  name: "Engineering Portfolio",
+  subtitle: "Personal Project",
+  links: [
+    { label: "Live", href: "https://ravidubey.in" },
+    { label: "GitHub", href: "https://github.com/rd273001/rd-portfolio" },
+  ],
+  bullets: [
+    {
+      id: "proj-port-1",
+      text: "Engineered Next.js App Router portfolio with R3F 3D showcase (cut GLB+HDR payload 73.8% from 10.37 MB to 2.71 MB), GSAP ScrollTrigger case studies, rate-limited Gemini AI assistant, and Auth.js-protected admin workbench.",
+      factIds: ["project:portfolio", "metric:site-3d-payload"],
+    },
+    {
+      id: "proj-port-2",
+      text: "Achieved 100 Mobile / 99 Desktop PageSpeed performance (1.1 s / 0.3 s LCP), 100 Accessibility, 100 SEO, and 96 Best Practices with prefers-reduced-motion and static 2D/WebGL fallbacks.",
+      factIds: [
+        "metric:site-lighthouse-mobile-performance",
+        "metric:site-lighthouse-desktop-performance",
+      ],
+    },
+  ],
+  techStack:
+    "Next.js, TypeScript, Tailwind CSS, Gemini API, GSAP, Three.js, Supabase, Vitest, React Testing Library",
+};
+
 /**
  * Canonical editable representation matching public/resume/ravi-dubey-resume.pdf
  * without ever modifying the binary PDF on disk.
@@ -62,55 +163,9 @@ export const MASTER_RESUMES: Record<
     variantLabel: "Mobile / React Native (matches published PDF)",
     header: BASE_HEADER,
     summary:
-      "Software Engineer with 2+ years of experience building and shipping production mobile applications using React, React Native, TypeScript, and Android tooling. Owned production apps with 10,000+ downloads serving 3,554+ enrolled students, specializing in native SDK integrations, performance optimization, offline caching, and Google Play releases.",
+      "Frontend Engineer with 2+ years of experience building web and mobile applications using React.js, Next.js, React Native, and TypeScript. Owned production mobile apps with 10,000+ downloads serving 3,554 enrolled students, specializing in native SDK integrations, performance optimization, offline caching, and Google Play releases.",
     experience: [
-      {
-        id: "dfc",
-        company: "Dnyandeep Foundation Centre",
-        location: "Remote",
-        roles: [
-          {
-            title: "Software Engineer 1 (Mobile)",
-            period: "Apr 2025 - Oct 2026",
-          },
-          {
-            title: "React Native Developer (Full-time Intern)",
-            period: "Dec 2024 - Apr 2025",
-          },
-        ],
-        bullets: [
-          {
-            id: "dfc-1",
-            text: "Independently owned development, native builds, Play Store releases, and maintenance for DFC (10,000+ downloads; used by all 3,554+ enrolled students) and AptiBooster (1,000+ downloads).",
-            factIds: ["metric:dfc-downloads", "metric:aptibooster-downloads", "exp:dfc-software-engineer"],
-          },
-          {
-            id: "dfc-2",
-            text: "Engineered ground-up TypeScript rewrite of DFC, cutting crash rate by 10.36% vs. pre-revamp baseline (to 0.1%); unified student, teacher, and admin roles with offline caching on a single Play listing.",
-            factIds: [
-              "metric:dfc-crash-rate-improvement",
-              "achievement:dfc-mobile-revamp",
-              "achievement:dfc-multi-role",
-            ],
-          },
-          {
-            id: "dfc-3",
-            text: "Improved production p90 app startup time from 894 ms to 794 ms through Firebase Performance profiling and startup refactoring; implemented contextual Crashlytics logging and Axios interceptors for improved error monitoring and recovery.",
-            factIds: [
-              "metric:dfc-app-start-p90",
-              "achievement:crashlytics-contextual-logger",
-            ],
-          },
-          {
-            id: "dfc-4",
-            text: "Built AptiBooster post-test analysis UX with peer comparison and downloadable reports; wired TanStack Query with selective MMKV persistence for responsive offline caching.",
-            factIds: [
-              "achievement:aptibooster-analysis-surfaces",
-              "achievement:aptibooster-query-persist",
-            ],
-          },
-        ],
-      },
+      DFC_EXPERIENCE,
       {
         id: "ikior",
         company: "IKIOR Services Pvt Ltd",
@@ -141,31 +196,7 @@ export const MASTER_RESUMES: Record<
       },
     ],
     projects: [
-      {
-        id: "dfc-app",
-        name: "DFC",
-        links: [
-          { label: "Case Study", href: "https://ravidubey.in/work/dfc-app" },
-          {
-            label: "Play Store",
-            href: "https://play.google.com/store/apps/details?id=com.qkclass.dfc",
-          },
-        ],
-        bullets: [
-          {
-            id: "proj-dfc-1",
-            text: "Modularized 161 MB Zoom Meeting SDK into an on-demand Android Dynamic Feature Module; reduced base download from 177 MB to 15.9 MB, with R8/ProGuard further reducing the Zoom-free base from 21.02 MB to 15.9 MB (24.36%).",
-            factIds: ["metric:dfc-zoom-delivery", "metric:dfc-bundle-optimization"],
-          },
-          {
-            id: "proj-dfc-2",
-            text: "Reduced Home idle JavaScript heap usage by ~5 MB in internal profiling through lazy-loaded navigators.",
-            factIds: ["metric:dfc-js-heap-home-idle"],
-          },
-        ],
-        techStack:
-          "React Native, TypeScript, Android, Firebase, Google Play Console, TanStack Query",
-      },
+      DFC_PROJECT,
       {
         id: "aptibooster",
         name: "AptiBooster",
@@ -198,24 +229,7 @@ export const MASTER_RESUMES: Record<
         techStack:
           "React Native, TanStack Query, MMKV, Razorpay SDK, Microsoft Clarity",
       },
-      {
-        id: "portfolio",
-        name: "Engineering Portfolio",
-        subtitle: "Personal Project",
-        links: [
-          { label: "Live", href: "https://ravidubey.in" },
-          { label: "GitHub", href: "https://github.com/rd273001/rd-portfolio" },
-        ],
-        bullets: [
-          {
-            id: "proj-port-1",
-            text: "Engineered Next.js App Router portfolio with R3F/Three.js 3D showcase (cut GLB+HDR payload 73.8% from 10.37 MB to 2.71 MB), GSAP ScrollTrigger stories, Gemini AI assistant/workbench, Auth.js, and Supabase.",
-            factIds: ["project:portfolio", "metric:site-3d-payload"],
-          },
-        ],
-        techStack:
-          "Next.js, React, TypeScript, Tailwind CSS, Three.js/R3F, GSAP, Gemini API, Auth.js, Supabase",
-      },
+      PORTFOLIO_PROJECT,
     ],
     skills: [
       {
@@ -237,7 +251,8 @@ export const MASTER_RESUMES: Record<
       {
         id: "tools",
         label: "Tools & Platforms",
-        value: "Git, GitHub, Figma, Postman, Android Studio, Firebase",
+        value:
+          "Git, GitHub, Figma, Postman, Android Studio, Firebase, Vitest, React Testing Library",
       },
       {
         id: "ai-ides",
@@ -254,48 +269,9 @@ export const MASTER_RESUMES: Record<
     variantLabel: "Web / Frontend & Full-Stack (Next.js / React / TypeScript)",
     header: BASE_HEADER,
     summary:
-      "Software Engineer specializing in Web & Mobile Experiences with TypeScript, React, Next.js, and React Native. Experienced in production TypeScript architectures, REST API integration, TanStack Query caching, performance optimization, and full-stack delivery.",
+      "Frontend Engineer with 2+ years of experience building and shipping production web and mobile applications using React, Next.js, React Native, and TypeScript. Owned production apps with 10,000+ downloads serving 3,554 enrolled students, specializing in performance optimization, REST API integration, offline caching, and end-to-end delivery.",
     experience: [
-      {
-        id: "dfc",
-        company: "Dnyandeep Foundation Centre",
-        location: "Remote",
-        roles: [
-          {
-            title: "Software Engineer 1 (Mobile)",
-            period: "Apr 2025 - Oct 2026",
-          },
-          {
-            title: "Software Engineer Intern",
-            period: "Dec 2024 - Apr 2025",
-          },
-        ],
-        bullets: [
-          {
-            id: "web-dfc-1",
-            text: "Led ground-up TypeScript and TanStack Query architecture rewrite on DFC (10,000+ downloads), cutting user-perceived crashes by 10.36% to 0.1% and unifying student, teacher, and admin role-based flows.",
-            factIds: [
-              "metric:dfc-downloads",
-              "metric:dfc-crash-rate-improvement",
-              "achievement:dfc-mobile-revamp",
-            ],
-          },
-          {
-            id: "web-dfc-2",
-            text: "Built centralized Axios interceptors bridging dual API token contracts across legacy and modern endpoints, contextual error logging, and shared empty/error components eliminating 700+ lines of duplicate code.",
-            factIds: ["project:dfc-app", "achievement:crashlytics-contextual-logger"],
-          },
-          {
-            id: "web-dfc-3",
-            text: "Engineered AptiBooster analytics, multi-entity debounced search, Formik/Yup multi-step onboarding, and selective MMKV persistence with TanStack Query.",
-            factIds: [
-              "achievement:aptibooster-analysis-surfaces",
-              "achievement:aptibooster-global-search",
-              "achievement:aptibooster-query-persist",
-            ],
-          },
-        ],
-      },
+      DFC_EXPERIENCE,
       {
         id: "inkyst",
         company: "Inkyst",
@@ -334,57 +310,8 @@ export const MASTER_RESUMES: Record<
       },
     ],
     projects: [
-      {
-        id: "portfolio",
-        name: "Engineering Portfolio",
-        subtitle: "Personal Project",
-        links: [
-          { label: "Live", href: "https://ravidubey.in" },
-          { label: "GitHub", href: "https://github.com/rd273001/rd-portfolio" },
-        ],
-        bullets: [
-          {
-            id: "web-proj-port-1",
-            text: "Built Next.js App Router portfolio with GSAP ScrollTrigger case studies, Three.js/R3F 3D showcase (cut GLB+HDR payload 73.8% from 10.37 MB to 2.71 MB), Gemini AI assistant/workbench, Auth.js, Supabase, and Resend.",
-            factIds: ["project:portfolio", "metric:site-3d-payload"],
-          },
-          {
-            id: "web-proj-port-2",
-            text: "Measured 100 Mobile / 99 Desktop PageSpeed performance (1.1 s / 0.3 s LCP), 100 Accessibility, 96 Best Practices, and 100 SEO with reduced-motion and static fallbacks.",
-            factIds: [
-              "metric:site-lighthouse-mobile-performance",
-              "metric:site-lighthouse-desktop-performance",
-            ],
-          },
-        ],
-        techStack:
-          "Next.js, React, TypeScript, Tailwind CSS, Gemini API, GSAP, Three.js, Auth.js, Supabase, Resend",
-      },
-      {
-        id: "certificate-generator",
-        name: "Certificate Generator",
-        subtitle: "Personal Project",
-        links: [
-          { label: "Live", href: "https://certificate-generator1.netlify.app" },
-          {
-            label: "GitHub",
-            href: "https://github.com/rd273001/Certificate_Generator",
-          },
-        ],
-        bullets: [
-          {
-            id: "web-proj-cert-1",
-            text: "Built full-stack MERN workflow processing 400+ pending requests and generating 466+ PDF certificates via pdf-lib with Google Drive API storage and Tailwind CSS dashboard.",
-            factIds: [
-              "project:certificate-generator",
-              "metric:certificate-generator-requests",
-              "metric:certificate-generator-issued",
-            ],
-          },
-        ],
-        techStack:
-          "React.js, Node.js, Express.js, MongoDB, Google Drive API, pdf-lib, Tailwind CSS",
-      },
+      PORTFOLIO_PROJECT,
+      DFC_PROJECT,
       {
         id: "rent-pe-car",
         name: "RentPeCar",
@@ -417,7 +344,8 @@ export const MASTER_RESUMES: Record<
       {
         id: "tools",
         label: "Tools & Platforms",
-        value: "Git, GitHub, Figma, Postman, Vercel, Auth.js, Resend",
+        value:
+          "Git, GitHub, Vitest, React Testing Library, Figma, Postman, Vercel, Auth.js, Resend",
       },
       {
         id: "ai-ides",
@@ -437,6 +365,31 @@ export function getMasterResume(
 }
 
 const ARCHIVE_PROJECT_BANK: ResumeProjectEntry[] = [
+  {
+    id: "certificate-generator",
+    name: "Certificate Generator",
+    subtitle: "Personal Project",
+    links: [
+      { label: "Live", href: "https://certificate-generator1.netlify.app" },
+      {
+        label: "GitHub",
+        href: "https://github.com/rd273001/Certificate_Generator",
+      },
+    ],
+    bullets: [
+      {
+        id: "arch-proj-cert-1",
+        text: "Built full-stack MERN workflow processing 400+ pending requests and generating 466+ PDF certificates via pdf-lib with Google Drive API storage and Tailwind CSS dashboard.",
+        factIds: [
+          "project:certificate-generator",
+          "metric:certificate-generator-requests",
+          "metric:certificate-generator-issued",
+        ],
+      },
+    ],
+    techStack:
+      "React.js, Node.js, Express.js, MongoDB, Google Drive API, pdf-lib, Tailwind CSS",
+  },
   {
     id: "inkyst",
     name: "Inkyst",
