@@ -11,7 +11,7 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["**/*.test.{ts,tsx}"],
-    exclude: ["node_modules/**", ".next/**", "tmp-foundation/**"],
+    exclude: ["node_modules/**", ".next/**", "tmp-foundation/**", "e2e/**"],
     setupFiles: ["./vitest.setup.ts"],
   },
 });
