@@ -66,7 +66,7 @@ const DFC_EXPERIENCE: MasterResumeDocument["experience"][number] = {
   bullets: [
     {
       id: "dfc-1",
-      text: "Independently owned development, native builds, Play Store releases, and maintenance for DFC (10,000+ downloads; used by all 3,554 enrolled students) and AptiBooster (1,000+ downloads).",
+      text: "Shipped production features and Play Store releases for DFC (10,000+ downloads; serving all 3,554 enrolled students) and AptiBooster (1,000+ downloads) by independently owning end-to-end development and native builds.",
       factIds: ["metric:dfc-downloads", "metric:aptibooster-downloads", "exp:dfc-software-engineer"],
     },
     {
@@ -80,18 +80,18 @@ const DFC_EXPERIENCE: MasterResumeDocument["experience"][number] = {
     },
     {
       id: "dfc-3",
-      text: "Improved production p90 app startup time from 894 ms to 794 ms through Firebase Performance profiling and startup refactoring; implemented contextual Crashlytics logging and Axios interceptors for improved error monitoring and recovery.",
+      text: "Improved production p90 app startup time from 894 ms to 794 ms through Firebase Performance profiling, startup refactoring, and selective TanStack Query + MMKV caching for fast home-screen hydration.",
       factIds: [
         "metric:dfc-app-start-p90",
-        "achievement:crashlytics-contextual-logger",
+        "achievement:aptibooster-query-persist",
       ],
     },
     {
       id: "dfc-4",
-      text: "Built AptiBooster post-test analysis UX with peer comparison and downloadable reports; wired TanStack Query with selective MMKV persistence for responsive offline caching.",
+      text: "Strengthened production observability and API recovery via contextual Crashlytics logging and Axios interceptors, and built AptiBooster post-test analysis UX with peer comparison and downloadable reports.",
       factIds: [
+        "achievement:crashlytics-contextual-logger",
         "achievement:aptibooster-analysis-surfaces",
-        "achievement:aptibooster-query-persist",
       ],
     },
   ],
@@ -110,7 +110,7 @@ const DFC_PROJECT: ResumeProjectEntry = {
   bullets: [
     {
       id: "proj-dfc-1",
-      text: "Modularized 161 MB Zoom Meeting SDK into an on-demand Android Dynamic Feature Module; reduced base download from 177 MB to 15.9 MB, with R8/ProGuard further reducing the Zoom-free base from 21.02 MB to 15.9 MB (24.36%).",
+      text: "Cut base download from 177 MB to 15.9 MB by modularizing the 161 MB Zoom Meeting SDK into an on-demand Android Dynamic Feature Module, and shrank the Zoom-free base from 21.02 MB to 15.9 MB (24.36%) via R8/ProGuard.",
       factIds: ["metric:dfc-zoom-delivery", "metric:dfc-bundle-optimization"],
     },
     {
