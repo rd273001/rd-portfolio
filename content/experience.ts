@@ -44,7 +44,7 @@ export const experience: Experience[] = [
     id: "dfc-intern",
     company: "Dnyandeep Foundation Centre",
     companyUrl: "https://dfc.org.in/",
-    role: "Software Engineer Intern",
+    role: "React Native Developer (Full-time Intern)",
     start: "Dec 2024",
     end: "Apr 2025",
     startStatus: "verified",
