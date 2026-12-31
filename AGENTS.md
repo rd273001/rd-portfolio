@@ -303,6 +303,7 @@ For `.md`, `.mdc`, `.ts`, `.tsx`, `.js`, `.jsx`, `.mjs`, and `.css`: do not leav
 - [x] Testing PR 1 — Vitest setup + pure lib unit tests (`test/vitest-setup`)
 - [x] Testing PR 2 — Pure logic unit tests (auth, rate-limit, analytics, initials, job-prep) (`test/pure-logic-coverage`)
 - [x] Testing PR 3 — Component tests with React Testing Library (FeedbackForm, InquiryForm, ResumeManager) (`test/component-tests`)
+- [x] Testing PR 4 — Playwright E2E browser tests (`e2e/`, `playwright.config.ts`) (`test/playwright-e2e`)
 
 PR 6 ships Metadata/Open Graph (canonical `https://ravidubey.in`), robots,
 sitemap, icons, skip-to-content, and route loading/error/not-found states.
