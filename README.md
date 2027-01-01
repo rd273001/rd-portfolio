@@ -51,8 +51,10 @@ Production builds use Webpack (`npm run build`) on this setup; for local dev on 
 | `npm run start` | Serve production build |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript (`tsc --noEmit`) |
-| `npm test` | Unit tests (Vitest) |
+| `npm test` | Unit & component tests (Vitest) |
 | `npm run test:watch` | Vitest watch mode |
+| `npm run test:e2e` | End-to-end browser tests (Playwright; run `npm run build` first) |
+| `npm run test:e2e:ui` | Playwright interactive UI mode |
 | `npm run build:phone-model` | Rebuild `public/models/android-phone.glb` |
 
 ## Repository layout
@@ -63,6 +65,7 @@ app/admin/           Auth.js-protected feedback dashboard, resume manager, visit
 app/api/             Route handlers (/api/contact, /api/assistant, /api/analytics/visit, /api/admin/*, /api/auth/*)
 components/          UI primitives, page sections, forms, layout chrome, admin UI, analytics, and Portfolio Assistant
 content/             Typed profile, projects, metrics, experience, skills, and achievements
+e2e/                 Playwright end-to-end browser tests (public routes, /resume PDF, /admin auth, contact & feedback)
 lib/                 Shared helpers (ai/*, analytics/*, auth/*, contact/*, feedback/*, hooks/*)
 public/              Static assets (optimized 3D phone GLB, studio HDRI, WebP screenshots, resume PDFs)
 scripts/             Asset build/optimization scripts (android-phone.glb builder, HDRI downsampler)
@@ -77,11 +80,12 @@ Edit verified facts in `content/*.ts`. Search `TODO_` for any remaining explicit
 
 ## Testing
 
-Unit and component tests run with **Vitest** (`vitest.config.mts`). Pure logic (`*.test.ts`) runs in the fast Node environment across `lib/` and `components/admin/job-prep/jobPrep.logic.ts`, while interactive components (`*.test.tsx`) opt into `jsdom` + **React Testing Library** (`// @vitest-environment jsdom`, covering `FeedbackForm`, `InquiryForm`, and `ResumeManager`). Later PRs add Playwright end-to-end checks and GitHub Actions CI.
+Unit and component tests run with **Vitest** (`vitest.config.mts`). Pure logic (`*.test.ts`) runs in the fast Node environment across `lib/` and `components/admin/job-prep/jobPrep.logic.ts`, while interactive components (`*.test.tsx`) opt into `jsdom` + **React Testing Library** (`// @vitest-environment jsdom`, covering `FeedbackForm`, `InquiryForm`, and `ResumeManager`). End-to-end browser tests run with **Playwright** (`playwright.config.ts`, `e2e/*.spec.ts`) against a production Next.js server on port `3100`. A later PR adds GitHub Actions CI.
 
 ```bash
 npm test
 npm run test:watch
+npm run build && npm run test:e2e
 ```
 
 ## Roadmap
